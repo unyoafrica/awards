@@ -1,0 +1,166 @@
+{
+  "skills": {
+    "ai-graphic-design": {
+      "commit": "7d9d03b290f076e51d0b574659cda2ca9347651e",
+      "computedHash": "85b1a19ea70b28f9e867b7cb1f011e5ab258d55090b5249486a30ff80d0df6e3",
+      "skillPath": "SKILL.md",
+      "source": "designrique/ai-graphic-design-skill",
+      "sourceType": "github"
+    },
+    "brand-tokens-translator": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "efa1e0c201730a22305f36f2558a64237961bce4873c91069b5f0e0600beec81",
+      "skillPath": "skills/brand-tokens-translator/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "canvas-design": {
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "computedHash": "1866477474e694f562261008bb6a817e53f027b6347b062fbd1e2ee2eb83f20d",
+      "skillPath": "skills/canvas-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "case-study-capture": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "38cbeedcfe15b37626cf5d56bb8c52958ec23ebf7455e5da23b271408b875ad1",
+      "skillPath": "skills/case-study-capture/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "component-generator": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "0c6d9447f5bec39b273163db190eb40991a7a00e086e2ed2e6a75d911d6ad47a",
+      "skillPath": "skills/component-generator/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "content-writer": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "da18781aa4d3cdcce0fe7813360895f76b0dc28a549a2b6c14c603dcbd26e1e0",
+      "skillPath": "skills/content-writer/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "design-accessibility": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "dfc05a1d1e9fb97ee9bd7ab787ffc55ab467f2db04e320eb08c416e0211ba7e4",
+      "skillPath": "skills/design-accessibility/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "design-brief-generator": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "2b4d18dc17327bea1afc4a79986fb84fa2b36594bd1986eadaf6c41b2fc30e00",
+      "skillPath": "skills/design-brief-generator/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "design-lead-thought-partner": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "913984def3a4f2ddcf15300154effcd0da2045a19506174ca29cb13ca3c6d7c1",
+      "skillPath": "skills/design-lead-thought-partner/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "flow-capture": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "0f8d336f1ea9a778af7fc00c107c5b643331e348c9c70eeaeb1a9cffdde2a267",
+      "skillPath": "skills/flow-capture/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "flow-diagram-render": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "e32480d3c524b41067bee3f81e56512db9e7753ad1fd140fddc0110399d44b88",
+      "skillPath": "skills/flow-diagram-render/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "graphic-design": {
+      "commit": "3d4292ec8f9322a3f77b27b7331ff0a6c0f0c287",
+      "computedHash": "45fd197bb7fc265f7f280f72ffe42dd9e29b227d19e26aac5834c487ffa3d13d",
+      "skillPath": "skills/graphic-design/SKILL.md",
+      "source": "travisjneuman/.claude",
+      "sourceType": "github"
+    },
+    "icon-generator": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "c0cc9a8fb972a3356169904b067a309b3da1f57b33ea2903fb2aba3cdfc686af",
+      "skillPath": "skills/icon-generator/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "intent-spec": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "0a242a778f91d90fcdf81aa5c2f065ecabaf15ef00160d80ed213890c4d210bd",
+      "skillPath": "skills/intent-spec/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "meeting-actions-to-tasks": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "f9e728ff36e4cd79e45c2efe10cbcc029295a7dcfe2c6740f86efab4d4eba4c1",
+      "skillPath": "skills/meeting-actions-to-tasks/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "portable-prototype": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "485ee5691fd1e3c775c21cc94660545fe49e1fa0e63fc48e31d71a7fbd361f50",
+      "skillPath": "skills/portable-prototype/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "requirements-to-decision-doc": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "96f28a65ffa5f01b07ad96feee2f46ea53398017aeba3d5ab8e234fa8f110dbd",
+      "skillPath": "skills/requirements-to-decision-doc/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "responsive-audit": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "0f223b6a5b04451e05aae9aff835bbf26f4a801382e3ce81d1e197f4ad8d287c",
+      "skillPath": "skills/responsive-audit/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "spec-pack": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "d291fd66aa70c04700161d80ad64c3c1ef1e3a8c4e218413d0f4b7e22b9faed3",
+      "skillPath": "skills/spec-pack/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "theme-generator": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "7bd128ca8434037f977d3667f37e854c125e8dfd44980eaf7a2eb26a7c15a251",
+      "skillPath": "skills/theme-generator/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "token-audit": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "764606cc966236e7fc1e6074c92d4c53d08e9973a167abd263ed7910827e099f",
+      "skillPath": "skills/token-audit/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "ui-edge-case-audit": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "7041d762cc3ea77de7d92569c6e96765bc50a871a2bbbad781782c12d4a64838",
+      "skillPath": "skills/ui-edge-case-audit/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    },
+    "visual-qa": {
+      "commit": "298a510c2f4f643973ba226516835b4869d38338",
+      "computedHash": "6de126bb0b753a35c30555b16def59305fbda01ff9fb6608b97afbcf2f13085d",
+      "skillPath": "skills/visual-qa/SKILL.md",
+      "source": "UXLana/design-skills-pack",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
