@@ -71,7 +71,23 @@
   function prepCard(c, i) {
     c.r = rng(i * 131 + 7);
     c.dur = c.e - c.t;
-    if (c.type === 'hero' || c.type === 'count' || c.type === 'logo') { c.parts = []; return; }
+    if (c.type === 'hero' || c.type === 'count' || c.type === 'logo') {
+      c.parts = [];
+      const w = c.wtimes;
+      if (w) {
+        const rel = k => w[Math.min(k, w.length - 1)] - c.t;
+        if (c.beatW) {
+          const [a, b, d] = c.beatW.map(rel);
+          // spread-out pop on the first hit, wonky on the second, snap tight on the last
+          c.beats = a === d ? [a, a + 0.12, a + 0.24] : [a, b, d === b ? d + 0.22 : d];
+        }
+        if (c.subW != null) c.subWt = w.slice(c.subW).map(x => x - c.t);
+        if (c.topW != null) c.topWt = w.slice(c.topW).map(x => x - c.t);
+        if (c.cW) { c.cAt = rel(c.cW[0]); c.cDur = Math.max(0.45, rel(c.cW[1]) - rel(c.cW[0]) + 0.25); }
+        if (c.type === 'hero') c.heroWt = w.map(x => x - c.t);
+      }
+      return;
+    }
     c.rows.forEach(layoutRow);
     // word timing across all rows
     const all = [];
@@ -80,7 +96,7 @@
     const tot = all.reduce((a, b) => a + b.len, 0);
     let acc = 0;
     all.forEach((w, k) => {
-      w.at = c.wt ? c.wt[k] : c.t + 0.04 + span * (acc / tot);
+      w.at = c.wtimes ? c.wtimes[Math.min(k, c.wtimes.length - 1)] : c.wt ? c.wt[k] : c.t + 0.04 + span * (acc / tot);
       acc += w.len;
     });
     c.rows.forEach((row, ri) => {
@@ -88,7 +104,10 @@
       let lastWord = -1, k = 0;
       row.glyphs.forEach(g => {
         if (g.word !== lastWord) { k = 0; lastWord = g.word; }
-        g.at = row.wordAt[g.word] + k * (c.lstag || 0.035);
+        const wlen = row.words[g.word].length;
+        const nextAt = row.wordAt[g.word + 1] != null ? row.wordAt[g.word + 1] : row.wordAt[g.word] + 0.4;
+        const stag = c.lstag || clamp((nextAt - row.wordAt[g.word]) * 0.75 / Math.max(wlen, 1), 0.012, 0.035);
+        g.at = row.wordAt[g.word] + k * stag;
         k++;
         g.rot0 = rr(c.r, -28, 28);
         g.dy0 = rr(c.r, 0.25, 0.7);
@@ -450,8 +469,8 @@
       ctx.restore();
     });
     ctx.restore();
-    if (c.sub) drawSub(c, t, c.sub, H / 2 + h * 0.95 + (c.oy || 0), c.subAt != null ? c.subAt : (beats[2] + 0.25), c.subSz || 74);
-    if (c.top) drawSub(c, t, c.top, H / 2 - h * 0.95 + (c.oy || 0), c.topAt != null ? c.topAt : beats[0], c.topSz || 64);
+    if (c.sub) drawSub(c, t, c.sub, H / 2 + h * 0.95 + (c.oy || 0), c.subWt ? 0 : (c.subAt != null ? c.subAt : (beats[2] + 0.25)), c.subSz || 74, c.subWt);
+    if (c.top) drawSub(c, t, c.top, H / 2 - h * 0.95 + (c.oy || 0), c.topWt ? 0 : (c.topAt != null ? c.topAt : beats[0]), c.topSz || 64, c.topWt);
   }
 
   // Hero: puffy word assembles from spread / wonky to tight (the "*444#" move)
@@ -462,6 +481,8 @@
     if (!c._lay) {
       ctx.font = font(size, 700, PUF);
       const ws = [...word].map(ch => ctx.measureText(ch).width * 1.08);
+      let wi = 0, ci = 0; c._wi = []; c._ci = [];
+      [...word].forEach(ch => { if (ch === ' ') { wi++; ci = 0; } c._wi.push(wi); c._ci.push(ci++); });
       const tot = ws.reduce((a, b) => a + b, 0);
       let x = -tot / 2;
       c._lay = ws.map((w, i) => {
@@ -484,7 +505,7 @@
       const rot = lerp(lerp(g.rot * 0.4, g.rot, pB), 0, pC) * Math.PI / 180;
       const dy = lerp(lerp(0, g.dy, pB), 0, pC) * size;
       const s = lerp(lerp(0.38, g.s * 0.8, pB), 1, pC) * clamp(pA * 1.0, 0, 1.3);
-      const pop = prog(lt, beats[0] + i * 0.05, 0.25);
+      const pop = prog(lt, c.heroWt && c._wi ? c.heroWt[Math.min(c._wi[i], c.heroWt.length - 1)] + c._ci[i] * 0.03 : beats[0] + i * 0.05, 0.25);
       if (pop <= 0) return;
       ctx.save();
       ctx.translate(gx, dy + Math.sin(t * 3 + i) * 4 * pC);
@@ -494,21 +515,25 @@
       ctx.restore();
     });
     ctx.restore();
-    if (c.sub) drawSub(c, t, c.sub, H / 2 + 40 + size * 0.42 + (c.subSz || 74) * 1.25 + (c.oy || 0), c.subAt != null ? c.subAt : (beats[2] + 0.25), c.subSz || 74);
-    if (c.top) drawSub(c, t, c.top, H / 2 + 40 - size * 0.85 + (c.oy || 0), c.topAt != null ? c.topAt : beats[0], c.topSz || 64);
+    if (c.sub) drawSub(c, t, c.sub, H / 2 + 40 + size * 0.42 + (c.subSz || 74) * 1.25 + (c.oy || 0), c.subAt != null ? c.subAt : (beats[2] + 0.25), c.subSz || 74, c.subWt);
+    if (c.top) drawSub(c, t, c.top, H / 2 + 40 - size * 0.85 + (c.oy || 0), c.topAt != null ? c.topAt : beats[0], c.topSz || 64, c.topWt);
   }
 
-  function drawSub(c, t, text, y, at, sz = 74) {
+  function drawSub(c, t, text, y, at, sz = 74, wt) {
     const lt = t - c.t;
     ctx.save();
     ctx.font = font(sz, 900, LYR);
     ctx.textAlign = 'left';
     const full = ctx.measureText(text).width;
     let x = W / 2 - full / 2;
+    let wi = 0, ci = 0;
     for (let i = 0; i < text.length; i++) {
+      if (text[i] === ' ') { wi++; ci = 0; continue; }
       const pre = ctx.measureText(text.slice(0, i)).width;
       const cw = ctx.measureText(text[i]).width;
-      const p = prog(lt, at + i * 0.03, 0.35);
+      const start = wt ? wt[Math.min(wi, wt.length - 1)] + ci * 0.025 : at + i * 0.03;
+      ci++;
+      const p = prog(lt, start, 0.3);
       if (p <= 0) continue;
       ctx.save();
       ctx.globalAlpha = clamp(p * 4);
@@ -542,8 +567,8 @@
     let x = -tot / 2;
     [...str].forEach((ch, i) => { drawPuffyGlyph(ch, x + ws[i] / 2, size * 0.35, size, puffyFor(c)); x += ws[i]; });
     ctx.restore();
-    if (c.top) drawSub(c, t, c.top, H / 2 - size * 0.55, 0.05, c.topSz || 70);
-    if (c.sub) drawSub(c, t, c.sub, H / 2 + 70 + size * 0.42 + (c.subSz || 70) * 1.3, (c.cAt || .3) + (c.cDur || 1.4), c.subSz || 70);
+    if (c.top) drawSub(c, t, c.top, H / 2 - size * 0.55, 0.05, c.topSz || 70, c.topWt);
+    if (c.sub) drawSub(c, t, c.sub, H / 2 + 70 + size * 0.42 + (c.subSz || 70) * 1.3, (c.cAt || .3) + (c.cDur || 1.4), c.subSz || 70, c.subWt);
   }
 
   function drawCard(c, t) {
@@ -713,6 +738,8 @@
         document.fonts.load(`700 80px Fredoka`),
       ]);
       LOGO.img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'qart-logo.png'; });
+      const timing = window.QART_TIMING || {};
+      cardList.forEach(c => { const k = timing[String(c.t)]; if (k) { c.t = k.t; c.wtimes = k.w; } });
       cards = cardList.slice().sort((a, b) => a.t - b.t);
       cards.forEach((c, i) => { if (c.e == null) c.e = cards[i + 1] ? cards[i + 1].t : c.t + 3; });
       cards.forEach(prepCard);
