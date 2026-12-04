@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qart — Na Your Year (Lyric Video)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @font-face { font-family: 'Nunito'; src: url(fonts/nunito.woff2) format('woff2'); font-weight: 200 1000; }
+  @font-face { font-family: 'Fredoka'; src: url(fonts/fredoka.woff2) format('woff2'); font-weight: 300 700; }
+  html, body { margin: 0; height: 100%; background: #031912; color: #FEFBF6; font-family: Nunito, sans-serif; }
+  .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; gap: 14px; padding: 16px; box-sizing: border-box; }
+  canvas { width: min(100%, calc((100vh - 110px) * 16 / 9)); aspect-ratio: 16 / 9; background: #0D7D59; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .bar { display: flex; gap: 12px; align-items: center; width: min(100%, 1100px); }
+  button { font: 800 16px Nunito, sans-serif; background: #FBD46B; color: #2B1B00; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+  input[type=range] { flex: 1; accent-color: #FBD46B; }
+  .time { font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; opacity: .8; }
+  body.export .bar { display: none; }
+  body.export .wrap { padding: 0; }
+  body.export canvas { width: 1920px; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c"></canvas>
+  <div class="bar">
+    <button id="play">Play</button>
+    <input id="seek" type="range" min="0" max="175.5" step="0.01" value="0">
+    <span class="time" id="time">0:00</span>
+  </div>
+  <audio id="audio" src="audio.mp3" preload="auto"></audio>
+</div>
+<script src="engine.js"></script>
+<script src="lyrics.js"></script>
+<script>
+(async () => {
+  const exportMode = new URLSearchParams(location.search).has('export');
+  if (exportMode) document.body.classList.add('export');
+  const canvas = document.getElementById('c');
+  await QartLyrics.init(canvas, window.QART_CARDS);
+  window.renderAt = t => QartLyrics.renderAt(t);
+  window.ready = true;
+  if (exportMode) { QartLyrics.renderAt(0); return; }
+  const audio = document.getElementById('audio'), play = document.getElementById('play');
+  const seek = document.getElementById('seek'), time = document.getElementById('time');
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  play.onclick = () => audio.paused ? audio.play() : audio.pause();
+  audio.onplay = () => play.textContent = 'Pause';
+  audio.onpause = () => play.textContent = 'Play';
+  seek.oninput = () => { audio.currentTime = +seek.value; };
+  const loop = () => {
+    const t = audio.currentTime;
+    QartLyrics.renderAt(t);
+    if (document.activeElement !== seek) seek.value = t;
+    time.textContent = `${fmt(t)} / ${fmt(audio.duration || 175.5)}`;
+    requestAnimationFrame(loop);
+  };
+  loop();
+})();
+</script>
+</body>
+</html>
