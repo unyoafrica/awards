@@ -95,6 +95,6 @@ window.QART_CARDS = [
   { t: 155.7, sing: 'Qart ooo', beatW: [0, 0, 0], subW: 1,  type: 'logo', bg: 'green', tr: 'wave', size: 260, beats: [0, 0.4, 0.8], oy: -50, sub: 'ooo!', subAt: 1.0, subSz: 110 },
   { t: 159.0, type: 'logo', bg: 'yellow', tr: 'basket', size: 220, beats: [0, 0.4, 0.8], oy: -70, top: 'Na your year!', topSz: 90, topAt: 0.1, sub: 'Wrapped 2026', subAt: 1.2, subSz: 90, noBadge: true, fx: ['steps'] },
   { t: 165.5, bg: 'dark', tr: 'basket', st: 'pop', fx: ['sparkle'], noBadge: true, rows: [{ tx: 'Your entire business,', sz: 90 }, { tx: 'right in your *pocket.*', sz: 120 }] },
-  { t: 170.5, type: 'logo', bg: 'green', tr: 'basketL', size: 220, beats: [0, 0.35, 0.7], oy: -40, sub: 'usequart.shop', subAt: 1.0, subSz: 70, noBadge: true },
+  { t: 170.5, type: 'logo', bg: 'green', tr: 'basketL', size: 220, beats: [0, 0.35, 0.7], oy: -40, sub: 'useqart.shop', subAt: 1.0, subSz: 70, noBadge: true },
   { t: 175.58, bg: 'green', noBadge: true, rows: [{ tx: ' ', sz: 10 }] },
 ];
