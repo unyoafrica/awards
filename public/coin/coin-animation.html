@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gold coin stack – animation</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { display: grid; place-items: center; font-family: system-ui, sans-serif; }
+  .stage { position: relative; height: min(96vh, 1470px); aspect-ratio: 960 / 1470; }
+  .stage svg { width: 100%; height: 100%; display: block; }
+  .stage img.ref { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; pointer-events: none; }
+  button.replay {
+    position: fixed; right: 20px; bottom: 20px; border: 1px solid #d8b45a; background: #fff8e6;
+    color: #7a4c06; border-radius: 999px; padding: 10px 18px; font-size: 14px; cursor: pointer;
+  }
+  button.replay:hover { background: #ffefc2; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="coins" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1470" role="img" aria-label="A stack of gold coins with one coin flipping off the top and floating above it">
+    <defs>
+      <!-- Edge (rim) of the coin: vertical metallic bands across the width -->
+      <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#6b3f05"/>
+        <stop offset=".03" stop-color="#b9790f"/>
+        <stop offset=".08" stop-color="#ffe58a"/>
+        <stop offset=".14" stop-color="#f2c04a"/>
+        <stop offset=".27" stop-color="#d79a22"/>
+        <stop offset=".38" stop-color="#9a6309"/>
+        <stop offset=".45" stop-color="#7a4705"/>
+        <stop offset=".5" stop-color="#d9a53a"/>
+        <stop offset=".54" stop-color="#fff4c4"/>
+        <stop offset=".6" stop-color="#f6cd5c"/>
+        <stop offset=".72" stop-color="#d89c22"/>
+        <stop offset=".84" stop-color="#b37710"/>
+        <stop offset=".92" stop-color="#f0c556"/>
+        <stop offset=".97" stop-color="#a86d0c"/>
+        <stop offset="1" stop-color="#5e3604"/>
+      </linearGradient>
+      <!-- Shading down the depth of the rim: bright lip at top, darker seam at bottom -->
+      <linearGradient id="edgeDepth" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+        <stop offset=".12" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".8" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#3a1f00" stop-opacity=".35"/>
+      </linearGradient>
+      <linearGradient id="edgeDepthR" href="#edgeDepth" x1="0" y1="1" x2="0" y2="0"/>
+      <!-- Face -->
+      <linearGradient id="faceGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#c78a1c"/>
+        <stop offset=".22" stop-color="#e9b445"/>
+        <stop offset=".5" stop-color="#f9d77e"/>
+        <stop offset=".72" stop-color="#f1c25a"/>
+        <stop offset="1" stop-color="#c3841a"/>
+      </linearGradient>
+      <radialGradient id="faceHi" cx=".64" cy=".42" r=".55">
+        <stop offset="0" stop-color="#fffbe6" stop-opacity=".75"/>
+        <stop offset=".45" stop-color="#fff3c8" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#fff3c8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="glintGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".7"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="faceClip"><ellipse id="faceClipShape" cx="0" cy="0" rx="1" ry="1"/></clipPath>
+    </defs>
+    <g id="stack"></g>
+    <g id="flyer"></g>
+  </svg>
+</div>
+<button class="replay" type="button">Replay</button>
+
+<script>
+(() => {
+  const D2R = Math.PI / 180;
+  const svg = document.getElementById('coins');
+  const stackG = document.getElementById('stack');
+  const flyerG = document.getElementById('flyer');
+
+  // ---------- Geometry ----------
+  const STACK = { cx: 467, cy: 742, R: 345, alpha: 9.7, h: 137, pitch: 135, count: 6 };
+  const START = { cx: STACK.cx, cy: STACK.cy - STACK.pitch, R: STACK.R, theta: 0, alpha: STACK.alpha, h: STACK.h };
+  const FINAL = { cx: 470, cy: 392, R: 335, theta: 28, alpha: 29.5 + 360, h: 52 };
+
+  const f = n => +n.toFixed(2);
+
+  // Draw one coin. Local frame: origin = centre of the top face, x along the major axis.
+  function coin(p, opts = {}) {
+    const s = Math.sin(p.alpha * D2R), c = Math.cos(p.alpha * D2R);
+    const R = p.R, ry = Math.max(R * Math.abs(s), 0.01), dy = p.h * c;
+    const yV = s >= 0 ? 0 : dy, yH = s >= 0 ? dy : 0;     // visible / hidden face
+    const sigma = (s * c) >= 0 ? 1 : -1;                  // which half of the rim faces us
+    const sweep = sigma > 0 ? 0 : 1;
+    const arc = (y, stroke, w, op) =>
+      `<path d="M${f(-R)} ${f(y)}A${f(R)} ${f(ry)} 0 0 ${sweep} ${f(R)} ${f(y)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-opacity="${op}"/>`;
+    const at = k => yV + (yH - yV) * k;
+    const bandH = Math.abs(dy);
+
+    let g = `<g transform="translate(${f(p.cx)} ${f(p.cy)}) rotate(${f(p.theta || 0)})">`;
+    // rim: silhouette = band + front half of the hidden face
+    const rim = `M${f(-R)} ${f(yV)}L${f(-R)} ${f(yH)}A${f(R)} ${f(ry)} 0 0 ${sweep} ${f(R)} ${f(yH)}L${f(R)} ${f(yV)}Z`;
+    g += `<path d="${rim}" fill="url(#edgeGrad)"/>`;
+    if (bandH > 4) {
+      g += `<path d="${rim}" fill="url(#${yH >= yV ? 'edgeDepth' : 'edgeDepthR'})"/>`;
+      // rim detail: lip highlight, groove, lower bevel, seam
+      g += arc(at(0.05), '#fff6cf', 2.2, .75);
+      g += arc(at(0.11), '#7a4705', 1.6, .5);
+      g += arc(at(0.14), '#ffe9a0', 1.4, .6);
+      g += arc(at(0.9), '#ffe9a0', 1.2, .35);
+      g += arc(yH, '#4a2a02', 2, .45);
+    }
+    // face
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R)}" ry="${f(ry)}" fill="url(#faceGrad)" stroke="#fff0b0" stroke-width="2.5"/>`;
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R)}" ry="${f(ry)}" fill="url(#faceHi)"/>`;
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R * .975)}" ry="${f(ry * .975)}" fill="none" stroke="#b8801c" stroke-width="1.2" stroke-opacity=".7"/>`;
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R * .93)}" ry="${f(ry * .93)}" fill="none" stroke="#fff4c8" stroke-width="1.4" stroke-opacity=".9"/>`;
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R * .915)}" ry="${f(ry * .915)}" fill="none" stroke="#a8701a" stroke-width="1.6" stroke-opacity=".75"/>`;
+    g += `<ellipse cx="0" cy="${f(yV)}" rx="${f(R * .9)}" ry="${f(ry * .9)}" fill="none" stroke="#fff2c0" stroke-width="1.1" stroke-opacity=".7"/>`;
+    // moving specular glint, clipped to the face
+    if (opts.glint != null) {
+      document.getElementById('faceClipShape').setAttribute('cy', f(yV));
+      const shape = document.getElementById('faceClipShape');
+      shape.setAttribute('rx', f(R)); shape.setAttribute('ry', f(ry));
+      const gx = -1.6 * R + opts.glint * 3.2 * R;
+      g += `<g clip-path="url(#faceClip)"><rect x="${f(gx - 70)}" y="${f(yV - R)}" width="140" height="${f(2 * R)}" fill="url(#glintGrad)" transform="rotate(-35 ${f(gx)} ${f(yV)})" opacity=".85"/></g>`;
+    }
+    return g + '</g>';
+  }
+
+  function drawStack(progress = 1) {
+    let out = '';
+    for (let i = STACK.count - 1; i >= 0; i--) {
+      // staggered intro: bottom coins first
+      const k = clamp((progress * (STACK.count + 2) - (STACK.count - 1 - i)) / 3, 0, 1);
+      const e = easeOutCubic(k);
+      const p = { cx: STACK.cx, cy: STACK.cy + STACK.pitch * i - (1 - e) * 26 * (STACK.count - i), R: STACK.R, theta: 0, alpha: STACK.alpha, h: STACK.h };
+      out += coin(p);
+    }
+    stackG.innerHTML = out;
+    stackG.setAttribute('opacity', f(easeOutCubic(clamp(progress * 2.5, 0, 1))));
+  }
+
+  // ---------- Easing ----------
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOutBack = (t, s = 1.4) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+
+  // ---------- Timeline (ms) ----------
+  const T = { introEnd: 800, holdEnd: 1300, windEnd: 1500, flightEnd: 2950, glintEvery: 4200 };
+
+  function flyerAt(t) {
+    // anticipation: rock back slightly before launch
+    const w = seg(t, T.holdEnd, T.windEnd);
+    const wind = Math.sin(w * Math.PI) * -4;
+    if (t < T.windEnd) {
+      return { ...START, alpha: START.alpha + wind, cy: START.cy + Math.sin(w * Math.PI) * 3 };
+    }
+    const k = seg(t, T.windEnd, T.flightEnd);
+    const pos = easeOutBack(k, 1.25);
+    const spin = easeOutCubic(k);
+    const turn = easeInOutCubic(seg(k, 0, .85));
+    const morph = easeInOutCubic(seg(k, .05, .55));     // thickness/size change hidden in the fast spin
+    const p = {
+      cx: lerp(START.cx, FINAL.cx, pos),
+      cy: lerp(START.cy, FINAL.cy, pos),
+      R: lerp(START.R, FINAL.R, morph),
+      h: lerp(START.h, FINAL.h, morph),
+      theta: lerp(START.theta, FINAL.theta, turn),
+      alpha: lerp(START.alpha, FINAL.alpha, spin),
+    };
+    if (t > T.flightEnd) {
+      // idle float — starts at zero offset, incommensurate periods
+      const u = (t - T.flightEnd) / 1000;
+      const ramp = easeInOutCubic(clamp(u / 1.2, 0, 1));
+      p.cy += Math.sin(u * 2 * Math.PI / 3.6) * -11 * ramp;
+      p.cx += Math.sin(u * 2 * Math.PI / 5.3) * 4 * ramp;
+      p.theta += Math.sin(u * 2 * Math.PI / 4.7) * 1.4 * ramp;
+      p.alpha += Math.sin(u * 2 * Math.PI / 3.9 + 1) * 2.2 * ramp;
+    }
+    return p;
+  }
+
+  function glintAt(t) {
+    if (t < T.flightEnd - 250) return null;
+    const u = (t - (T.flightEnd - 250)) % T.glintEvery;
+    return u < 900 ? easeInOutCubic(u / 900) : null;
+  }
+
+  // ---------- Playback ----------
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = null, raf = 0, stackDone = false;
+
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    const t = now - t0;
+    render(t);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function render(t, noGlint) {
+    const intro = seg(t, 0, T.introEnd);
+    if (!stackDone || intro < 1) { drawStack(intro); stackDone = intro >= 1; }
+    const p = flyerAt(t);
+    const topIntro = easeOutCubic(seg(t, T.introEnd * .45, T.introEnd));
+    const g = noGlint ? null : glintAt(t);
+    flyerG.setAttribute('opacity', f(easeOutCubic(clamp(intro * 2.5, 0, 1))));
+    flyerG.innerHTML = coin({ ...p, cy: p.cy - (1 - topIntro) * 26 * (STACK.count + 1) }, { glint: g });
+  }
+
+  function play() {
+    cancelAnimationFrame(raf);
+    t0 = null; stackDone = false;
+    if (reduce) { render(T.flightEnd, true); return; }
+    raf = requestAnimationFrame(frame);
+  }
+
+  // Hooks for export / frame capture
+  window.coinAnim = {
+    renderAt(t) { cancelAnimationFrame(raf); stackDone = false; render(t); },
+    renderFinal() { cancelAnimationFrame(raf); stackDone = false; render(T.flightEnd, true); },
+    timeline: T,
+  };
+
+  document.querySelector('.replay').addEventListener('click', play);
+  if (new URLSearchParams(location.search).has('ref')) {
+    const img = new Image(); img.className = 'ref'; img.src = new URLSearchParams(location.search).get('ref');
+    document.querySelector('.stage').appendChild(img);
+  }
+  if (!new URLSearchParams(location.search).has('paused')) play(); else window.coinAnim.renderFinal();
+})();
+</script>
+</body>
+</html>
