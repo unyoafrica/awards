@@ -1,6 +1,6 @@
 ---
 name: coin-stack-flip
-description: Turn a coin-stack image (a stack of coins plus one coin floating above it, transparent PNG/WEBP) into a GIF/MP4 where the stack settles in subtly, the top coin, flips up and floats in the exact pose of the source image. Use when asked to animate coins stacking, a coin flipping off a stack, or to "make the coin flip like the reference".
+description: Turn a coin-stack image (a stack of coins plus one coin floating above it, transparent PNG/WEBP) into a GIF/MP4 where the stack settles in subtly, then the top coin flips up and floats in the exact pose of the source image. Use when asked to animate coins stacking, a coin flipping off a stack, or to "make the coin flip like the reference".
 ---
 
 # Coin stack → drop → flip → float
