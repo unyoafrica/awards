@@ -19,7 +19,7 @@ const asks = {
   shelf: { big: ['What else', 'flew off', 'your shelf ?'], small: ['What else', 'flew off', 'your shelf ?'], left: 70 },
   people: { big: ['How many', 'people', 'bought from', 'you ?'], small: ['How many people', 'bought from', 'you ?'], left: 51 },
   milestones: { big: ['What', 'milestones', 'did you cross?'], small: ['What', 'milestones', 'did you cross?'], left: 33 },
-  persona: { big: ['What’s your', 'business', 'personality?'], small: ['What’s your', 'business', 'personality?'], left: 32 },
+  persona: { big: ['Guess your', 'personality'], small: ['Guess your', 'personality'], left: 32 },
   plan: { big: ['So, what’s', 'the plan', 'for 2027?'], small: ['So, what’s', 'the plan', 'for 2027?'], left: 77 },
 } satisfies Record<string, Ask>
 
@@ -47,7 +47,7 @@ export const slides: SlideDef[] = [
   { id: 'progress', label: '2026 a year of progress', chapter: 8, theme: 'charcoal', duration: 4, header: 'brand', footer: 'nav', enter: 'wipe', Component: Progress },
   { id: 'signals', label: 'Look at you making moves', chapter: 8, theme: 'charcoal', duration: 7, header: 'brand', footer: 'share', enter: 'push', Component: LookAtYou },
   // Business personality: one of five, read from the year (see personality.ts).
-  { ...QUESTION, id: 'persona-q', label: 'What’s your business personality?', chapter: 8, theme: 'cocoa', enter: 'diagonal', ask: asks.persona },
+  { ...QUESTION, id: 'persona-q', label: 'Guess your personality', chapter: 8, theme: 'cocoa', enter: 'diagonal', ask: asks.persona },
   {
     ...ANSWER,
     id: 'persona',
