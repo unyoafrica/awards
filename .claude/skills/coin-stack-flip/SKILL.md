@@ -29,8 +29,8 @@ Writes `coin-stack-flip.gif`, `coin-stack-flip.mp4`, `geometry.json`.
    floating silhouette as face-ellipse ∪ shifted-ellipse ∪ band (centre, radius,
    minor radius, tilt θ, rim depth d); fits the stack's top face ellipse; finds the
    coin pitch by autocorrelation of the stack's centre column.
-2. **Cut-outs**: each stack coin is its own source pixels (with the top coin's face
-   underneath, seen only while the coins are spread apart); the top stack coin
+2. **Cut-outs**: each stack coin is its own source pixels plus the full top face and
+   lip from the source's top coin, so no coin is ever cut out while the stack is spread; the top stack coin
    (face + rim) is the sprite for the coin that will flip. Once settled, it crossfades
    to the exact source stack.
 3. **Textures**: face texture = floating face unwarped to a disc; rim texture = the

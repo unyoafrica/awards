@@ -152,9 +152,8 @@ def cutouts(src_p, g):
     for i in range(st["count"]):
         spr = np.zeros_like(src_p)
         if i:
-            under = np.zeros_like(src_p); over(under, regions[0], 0, int(round(st["pitch"] * i)))
-            # face underlay only where the coin above is not fully opaque in the source
-            spr = under * (1 - regions[i - 1][..., 3:4])
+            # full top face + lip from the source's top coin, so a spread-apart coin is whole
+            over(spr, regions[0], 0, int(round(st["pitch"] * i)))
         over(spr, regions[i])
         sprites.append(spr)
     floating = src_p.copy(); floating[gy:] = 0
