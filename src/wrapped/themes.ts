@@ -131,6 +131,20 @@ export const themes = {
     backdrop: { kind: 'contour', layout: 'sun', color: '#6E62E0', opacity: 0.12 },
     meta: '#a198f8',
   },
+  // The business personality screens, after the sticker reference: navy on blush pink.
+  blush: {
+    bg: '#fcd6e1',
+    fg: '#1b1f8f',
+    muted: 'rgba(27,31,143,0.72)',
+    ctrlTop: 'rgba(27,31,143,0.5)',
+    ctrlBottom: '#1b1f8f',
+    shareBg: '#1b1f8f',
+    shareFg: '#fcd6e1',
+    progress: '#1b1f8f',
+    progressTrack: 'rgba(27,31,143,0.16)',
+    backdrop: { kind: 'contour', layout: 'sun', color: '#ec97b2', opacity: 0.35 },
+    meta: '#fcd6e1',
+  },
 } satisfies Record<string, Theme>
 
 export type ThemeName = keyof typeof themes

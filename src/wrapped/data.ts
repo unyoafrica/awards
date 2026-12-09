@@ -68,6 +68,16 @@ export const signals = [
   { value: 34, label: ['COMPLETED', 'ORDERS'], tone: 'sun' },
 ] as const
 
+/** Year figures the business personality is read from (see personality.ts). */
+export const year = {
+  /** Months in a row with at least one sale. */
+  salesStreakMonths: 9,
+  /** Products added to the shelf this year. */
+  productsAdded: 5,
+  /** Total sales value in naira, across every product. */
+  revenue: products.reduce((sum, p) => sum + Number(p.sales.replace(/\D/g, '')), 0),
+}
+
 export const plan = [
   { title: 'Follow up on abandoned qarts', body: 'Qart reaches out to your customers in your own voice' },
   { title: 'Give discounts to regulars', body: 'Discount orders with loyalty points given by Qart' },

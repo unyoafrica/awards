@@ -1496,3 +1496,220 @@ ol {
     opacity: 0.8;
   }
 }
+
+/* ---------- Business personality ---------- */
+
+.s-persona__badge {
+  position: absolute;
+  left: 55px;
+  top: 214px;
+}
+
+.s-persona__copy {
+  position: absolute;
+  left: 16px;
+  top: 530px;
+  width: 358px;
+}
+
+.s-persona__name {
+  font-weight: 600;
+  font-size: 64px;
+  line-height: 64px;
+  letter-spacing: var(--track-display);
+  margin: 2px 0 6px;
+}
+
+.s-persona__because {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* The sticker. Each layer is a flat plane placed in depth inside one 3D scene. */
+.pb-stage {
+  position: relative;
+}
+
+.pb-fade {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+
+.pb-3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.pb-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pb-face,
+.pb-back {
+  backface-visibility: hidden;
+}
+
+.pb-edge path {
+  fill: color-mix(in srgb, var(--pb-fill) 60%, #000);
+}
+
+.pb-base path {
+  fill: var(--pb-fill);
+}
+
+.pb-back__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pb-back__shape path {
+  fill: color-mix(in srgb, var(--pb-fill) 86%, #000);
+}
+
+.pb-back__mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--pb-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.pb-sheen {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pb-glare {
+  position: absolute;
+  inset: 0;
+}
+
+/* A band of light crosses the sticker now and then, like a glossy print. */
+.pb-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -100%;
+  width: 100%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0) 75%);
+  animation: pb-sweep 6.5s var(--ease-in-out) 1.7s infinite;
+}
+
+@keyframes pb-sweep {
+  0% { transform: translateX(0%); }
+  26%,
+  100% { transform: translateX(200%); }
+}
+
+.pb-ring text {
+  fill: var(--pb-text);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.pb-ring ellipse {
+  fill: var(--pb-text);
+}
+
+.pb-ring__spin,
+.pb-petals__spin {
+  transform-origin: 150px 150px;
+}
+
+.pb-ring__spin {
+  animation: pb-spin 40s linear infinite;
+}
+
+.pb-petals__spin {
+  animation: pb-spin 70s linear infinite reverse;
+}
+
+@keyframes pb-spin {
+  to { rotate: 360deg; }
+}
+
+.pb-petals path,
+.pb-petals circle {
+  fill: var(--pb-petals);
+}
+
+.pb-eyes,
+.pb-mouth {
+  fill: var(--pb-ink);
+}
+
+.pb-tongue {
+  fill: var(--pb-tongue);
+}
+
+.pb-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pb-blink 4.8s ease-in-out 2.2s infinite;
+}
+
+@keyframes pb-blink {
+  0%,
+  90%,
+  100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.12); }
+}
+
+/* Once it has landed, the sticker floats and turns a little, so its depth keeps showing. */
+.pb-float {
+  animation: pb-float 8s ease-in-out 1.9s infinite;
+}
+
+@keyframes pb-float {
+  0%,
+  100% { transform: rotateY(0deg) rotateX(0deg) translateY(0px); }
+  25% { transform: rotateY(16deg) rotateX(-6deg) translateY(-7px); }
+  75% { transform: rotateY(-16deg) rotateX(6deg) translateY(-3px); }
+}
+
+.pb-shadow {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  width: 210px;
+  height: 26px;
+  margin-left: -105px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pb-fill) 34%, transparent), transparent);
+}
+
+
+.pb-stage[data-still] .pb-float,
+.pb-stage[data-still] .pb-sweep,
+.pb-stage[data-still] .pb-ring__spin,
+.pb-stage[data-still] .pb-petals__spin,
+.pb-stage[data-still] .pb-eyes {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-float,
+  .pb-sweep,
+  .pb-ring__spin,
+  .pb-petals__spin,
+  .pb-eyes {
+    animation: none;
+  }
+}

@@ -7,6 +7,8 @@ import { Customers, TickField } from './Customers'
 import { Milestones } from './Milestones'
 import { LookAtYou, Progress } from './Signals'
 import { Plan } from './Plan'
+import { Personality } from './Personality'
+import { personality } from '../personality'
 
 /** Each question is asked big on its own screen, then moves up to sit above its answer. */
 const asks = {
@@ -17,6 +19,7 @@ const asks = {
   shelf: { big: ['What else', 'flew off', 'your shelf ?'], small: ['What else', 'flew off', 'your shelf ?'], left: 70 },
   people: { big: ['How many', 'people', 'bought from', 'you ?'], small: ['How many people', 'bought from', 'you ?'], left: 51 },
   milestones: { big: ['What', 'milestones', 'did you cross?'], small: ['What', 'milestones', 'did you cross?'], left: 33 },
+  persona: { big: ['What’s your', 'business', 'personality?'], small: ['What’s your', 'business', 'personality?'], left: 32 },
   plan: { big: ['So, what’s', 'the plan', 'for 2027?'], small: ['So, what’s', 'the plan', 'for 2027?'], left: 77 },
 } satisfies Record<string, Ask>
 
@@ -43,6 +46,19 @@ export const slides: SlideDef[] = [
   { ...ANSWER, id: 'milestones', label: '3 badges', chapter: 7, theme: 'lilac', duration: 6, footer: 'share', ask: asks.milestones, Component: Milestones },
   { id: 'progress', label: '2026 a year of progress', chapter: 8, theme: 'charcoal', duration: 4, header: 'brand', footer: 'nav', enter: 'wipe', Component: Progress },
   { id: 'signals', label: 'Look at you making moves', chapter: 8, theme: 'charcoal', duration: 7, header: 'brand', footer: 'share', enter: 'push', Component: LookAtYou },
+  // Business personality: one of five, read from the year (see personality.ts).
+  { ...QUESTION, id: 'persona-q', label: 'What’s your business personality?', chapter: 8, theme: personality.theme, enter: 'diagonal', ask: asks.persona },
+  {
+    ...ANSWER,
+    id: 'persona',
+    label: `You’re ${personality.article} ${personality.name}`,
+    chapter: 8,
+    theme: personality.theme,
+    duration: 8,
+    footer: 'share',
+    ask: asks.persona,
+    Component: Personality,
+  },
   { ...QUESTION, id: 'plan-q', label: 'So, what’s the plan for 2027?', chapter: 8, theme: 'mint', enter: 'iris', ask: asks.plan },
   { ...ANSWER, id: 'plan', label: 'The plan for 2027', chapter: 8, theme: 'mint', duration: 7, footer: 'share', ask: asks.plan, Component: Plan },
 ]
