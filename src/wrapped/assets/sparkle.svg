@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1321314776">
+<g id="Star 6" filter="url(#filter0_f_0_5)">
+<path d="M18 8C18 8 17.2708 14.0181 19.6263 16.3737C21.9819 18.7292 28 18 28 18C28 18 21.9819 17.2708 19.6263 19.6263C17.2708 21.9819 18 28 18 28C18 28 18.7292 21.9819 16.3737 19.6263C14.0181 17.2708 8 18 8 18C8 18 14.0181 18.7292 16.3737 16.3737C18.7292 14.0181 18 8 18 8Z" fill="white" fill-opacity="0.64"/>
+</g>
+<path id="Star 5" d="M18 8C18 8 17.2708 14.0181 19.6263 16.3737C21.9819 18.7292 28 18 28 18C28 18 21.9819 17.2708 19.6263 19.6263C17.2708 21.9819 18 28 18 28C18 28 18.7292 21.9819 16.3737 19.6263C14.0181 17.2708 8 18 8 18C8 18 14.0181 18.7292 16.3737 16.3737C18.7292 14.0181 18 8 18 8Z" fill="white" fill-opacity="0.64"/>
+</g>
+<defs>
+<filter id="filter0_f_0_5" x="0" y="0" width="36" height="36" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="4" result="effect1_foregroundBlur_0_5"/>
+</filter>
+</defs>
+</svg>
