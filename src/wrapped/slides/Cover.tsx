@@ -10,7 +10,9 @@ import type { SlideProps } from './types'
 export function Cover({ visit }: SlideProps) {
   const reduce = useReducedMotion()
   // A fresh URL restarts the one-shot coin animation each time the cover is shown.
-  const coinSrc = reduce ? coinsStill : `${coins}?v=${visit}`
+  // Inline (data: or blob:) images cannot take a query, so those keep their URL.
+  const inline = /^(data|blob):/.test(coins)
+  const coinSrc = reduce ? coinsStill : inline ? coins : `${coins}?v=${visit}`
 
   return (
     <div className="wr-slide">
