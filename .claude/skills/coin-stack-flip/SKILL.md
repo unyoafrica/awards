@@ -15,8 +15,13 @@ synthesised, from face and rim textures lifted from the source.
 pip install opencv-python-headless scipy pillow numpy   # ffmpeg must be on PATH
 python3 .claude/skills/coin-stack-flip/scripts/coin_stack_flip.py SOURCE.png OUT_DIR
 ```
-Options: `--fps 25`, `--gif-width 480`, `--bg ffffff` (GIF background), `--keep-frames`.
-Writes `coin-stack-flip.gif`, `coin-stack-flip.mp4`, `geometry.json`.
+Options: `--fps 25`, `--gif-width 480`, `--bg none` (default: transparent background) or a hex
+colour such as `--bg ffffff` for an opaque GIF, `--keep-frames` (RGBA PNG frames).
+Writes `coin-stack-flip.gif`, `coin-stack-flip.webp` (transparent only, smooth 8-bit alpha),
+`coin-stack-flip.mp4` (no alpha: on white or the `--bg` colour), `geometry.json`.
+
+Transparent GIF: alpha is on/off, thresholded at 50 % with un-premultiplied colours, so
+edges have no white halo on any background. Use the WebP where smooth edges matter.
 
 ## Source requirements
 - Transparent background (alpha), front view slightly from above.

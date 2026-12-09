@@ -269,7 +269,8 @@ def main():
     ap.add_argument("source"); ap.add_argument("out")
     ap.add_argument("--fps", type=int, default=25)
     ap.add_argument("--gif-width", type=int, default=480)
-    ap.add_argument("--bg", default="ffffff")
+    ap.add_argument("--bg", default="none",
+                    help="'none' = transparent GIF + animated WebP (default); or a hex colour for an opaque GIF")
     ap.add_argument("--keep-frames", action="store_true")
     args = ap.parse_args()
 
@@ -294,7 +295,9 @@ def main():
     FINAL = dict(cx=fl["cx"], cy=fl["cy"], R=fl["R"], theta=fl["theta"],
                  alpha=fa + 360, h=fl["d"] / math.cos(math.radians(fa)))
     T = build_timeline(g, args.fps)
-    bg = np.array([int(args.bg[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)
+    transparent = args.bg.lower() in ("none", "transparent")
+    bg_hex = "ffffff" if transparent else args.bg
+    bg = np.array([int(bg_hex[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)  # MP4 / checks
 
     def spin_curve(k):
         # eases in over the first ~quarter (lift-off), then a long deceleration — as in the reference
@@ -422,22 +425,59 @@ def main():
 
         # ---- fade out at the end so the GIF loops cleanly
         fade = 1 - seg(tt, *T["out"])
-        rgb = canvas[..., :3] * fade + bg * (1 - canvas[..., 3:4] * fade)
-        Image.fromarray((np.clip(rgb, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(fdir, f"{fi:04d}.png"))
+        alpha = np.clip(canvas[..., 3:4] * fade, 0, 1)
+        straight = np.where(alpha > 1e-4, canvas[..., :3] * fade / np.maximum(alpha, 1e-4), 0)
+        rgba = np.concatenate([np.clip(straight, 0, 1), alpha], axis=2)
+        Image.fromarray((rgba * 255 + .5).astype(np.uint8), "RGBA").save(os.path.join(fdir, f"{fi:04d}.png"))
         if fi % 25 == 0:
             print(f"frame {fi}/{nframes}")
 
     # last frame of the hold must equal the source exactly
     hold_frame = int(T["hold"][1] * args.fps) - 1
     ref = src[..., :3] * src[..., 3:4] + bg * (1 - src[..., 3:4])
-    got = np.asarray(Image.open(os.path.join(fdir, f"{hold_frame:04d}.png"))).astype(np.float32) / 255
+    gf = np.asarray(Image.open(os.path.join(fdir, f"{hold_frame:04d}.png"))).astype(np.float32) / 255
+    got = gf[..., :3] * gf[..., 3:4] + bg * (1 - gf[..., 3:4])
     print("final-frame max abs diff vs source (0-255):", round(float(np.abs(got - ref).max() * 255), 2))
 
-    ff = ["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(args.fps), "-i", os.path.join(fdir, "%04d.png")]
-    subprocess.run(ff + ["-vf", f"scale={args.gif_width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a",
-                         "-loop", "0", os.path.join(args.out, "coin-stack-flip.gif")], check=True)
-    subprocess.run(ff + ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16",
-                         "-movflags", "+faststart", os.path.join(args.out, "coin-stack-flip.mp4")], check=True)
+    frames = [os.path.join(fdir, f"{i:04d}.png") for i in range(nframes)]
+    gw = args.gif_width; gh = round(H * gw / W)
+    dur = round(1000 / args.fps)
+    small = [Image.open(f).convert("RGBA").resize((gw, gh), Image.LANCZOS) for f in frames]
+    gif_path = os.path.join(args.out, "coin-stack-flip.gif")
+    if transparent:
+        # GIF alpha is on/off: threshold at 50 %, colours stay un-premultiplied (no white halo)
+        pal_frames = []
+        for im in small:
+            a = np.asarray(im)
+            q = Image.fromarray(a[..., :3]).quantize(255, method=Image.Quantize.FASTOCTREE,
+                                                    dither=Image.Dither.FLOYDSTEINBERG)
+            idx = np.asarray(q).copy(); idx[a[..., 3] < 128] = 255
+            pal = (q.getpalette() or [])[:255 * 3]; pal += [0] * (768 - len(pal))
+            out = Image.fromarray(idx.astype(np.uint8), "P"); out.putpalette(pal)
+            out.info["transparency"] = 255
+            pal_frames.append(out)
+        pal_frames[0].save(gif_path, save_all=True, append_images=pal_frames[1:], duration=dur,
+                           loop=0, disposal=2, transparency=255, optimize=False)
+        # animated WebP keeps smooth (8-bit) alpha
+        small[0].save(os.path.join(args.out, "coin-stack-flip.webp"), save_all=True,
+                      append_images=small[1:], duration=dur, loop=0, quality=88, method=4)
+    else:
+        flat = []
+        for im in small:
+            b = Image.new("RGBA", im.size, tuple(int(v * 255) for v in bg) + (255,))
+            flat.append(Image.alpha_composite(b, im).convert("RGB"))
+        tmp = os.path.join(args.out, "_flat"); os.makedirs(tmp, exist_ok=True)
+        for i, im in enumerate(flat):
+            im.save(os.path.join(tmp, f"{i:04d}.png"))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(args.fps), "-i", os.path.join(tmp, "%04d.png"),
+                        "-vf", "split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a",
+                        "-loop", "0", gif_path], check=True)
+        shutil.rmtree(tmp)
+    # MP4 has no alpha: composite on the background colour (white when transparent)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(args.fps), "-i", os.path.join(fdir, "%04d.png"),
+                    "-filter_complex", f"color=0x{bg_hex}:s={W}x{H}:r={args.fps}[bg];[bg][0:v]overlay=shortest=1,scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-movflags", "+faststart",
+                    os.path.join(args.out, "coin-stack-flip.mp4")], check=True)
     if not args.keep_frames:
         shutil.rmtree(fdir)
     print("done", args.out)
