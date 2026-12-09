@@ -26,7 +26,8 @@ const asks = {
 const QUESTION = { duration: 2.8, header: 'brand', footer: 'nav', askSize: 'big' } as const
 const ANSWER = { header: 'brand', enter: 'morph', askSize: 'small' } as const
 
-// The story in order. Chapters drive the eight segments of the progress bar.
+// The story in order. Each section (a question and its answer, or the intro and the year
+// in progress) has its own chapter, and so its own segment of the progress bar.
 export const slides: SlideDef[] = [
   { id: 'cover', label: 'QART Wrapped 2026', chapter: 0, theme: 'forest', duration: 6, header: 'store', footer: 'swipe', enter: 'fade', Component: Cover },
   { id: 'intro', label: 'Every order added up', chapter: 1, theme: 'forest', duration: 5, header: 'brand', footer: 'share', enter: 'iris', Component: Intro },
@@ -38,29 +39,30 @@ export const slides: SlideDef[] = [
   { ...ANSWER, id: 'area', label: 'Yaba', chapter: 4, theme: 'forestMint', duration: 6, footer: 'share', ask: asks.area, Component: Area },
   { ...QUESTION, id: 'best-q', label: 'What was your bestseller?', chapter: 5, theme: 'cream', enter: 'split', ask: asks.best },
   { ...ANSWER, id: 'best', label: 'Jackie’s Jacket', chapter: 5, theme: 'cream', duration: 6, footer: 'share', ask: asks.best, Component: Bestseller },
-  { ...QUESTION, id: 'shelf-q', label: 'What else flew off your shelf?', chapter: 5, theme: 'paper', enter: 'zoom', ask: asks.shelf },
-  { ...ANSWER, id: 'shelf', label: 'Ranked by units sold', chapter: 5, theme: 'paper', duration: 7, footer: 'nav', ask: asks.shelf, Component: Shelf },
-  { ...QUESTION, id: 'people-q', label: 'How many people bought from you?', chapter: 6, theme: 'charcoal', enter: 'push', ask: asks.people, Scenery: TickField },
-  { ...ANSWER, id: 'people', label: '160 customers', chapter: 6, theme: 'charcoal', duration: 7, footer: 'share', ask: asks.people, Scenery: TickField, Component: Customers },
-  { ...QUESTION, id: 'milestones-q', label: 'What milestones did you cross?', chapter: 7, theme: 'lilac', enter: 'cube', ask: asks.milestones },
-  { ...ANSWER, id: 'milestones', label: '3 badges', chapter: 7, theme: 'lilac', duration: 6, footer: 'share', ask: asks.milestones, Component: Milestones },
-  { id: 'progress', label: '2026 a year of progress', chapter: 8, theme: 'charcoal', duration: 4, header: 'brand', footer: 'nav', enter: 'wipe', Component: Progress },
-  { id: 'signals', label: 'Look at you making moves', chapter: 8, theme: 'charcoal', duration: 7, header: 'brand', footer: 'share', enter: 'push', Component: LookAtYou },
+  { ...QUESTION, id: 'shelf-q', label: 'What else flew off your shelf?', chapter: 6, theme: 'paper', enter: 'zoom', ask: asks.shelf },
+  { ...ANSWER, id: 'shelf', label: 'Ranked by units sold', chapter: 6, theme: 'paper', duration: 7, footer: 'nav', ask: asks.shelf, Component: Shelf },
+  { ...QUESTION, id: 'people-q', label: 'How many people bought from you?', chapter: 7, theme: 'charcoal', enter: 'push', ask: asks.people, Scenery: TickField },
+  { ...ANSWER, id: 'people', label: '160 customers', chapter: 7, theme: 'charcoal', duration: 7, footer: 'share', ask: asks.people, Scenery: TickField, Component: Customers },
+  { ...QUESTION, id: 'milestones-q', label: 'What milestones did you cross?', chapter: 8, theme: 'lilac', enter: 'cube', ask: asks.milestones },
+  { ...ANSWER, id: 'milestones', label: '3 badges', chapter: 8, theme: 'lilac', duration: 6, footer: 'share', ask: asks.milestones, Component: Milestones },
+  { id: 'progress', label: '2026 a year of progress', chapter: 9, theme: 'charcoal', duration: 4, header: 'brand', footer: 'nav', enter: 'wipe', Component: Progress },
+  { id: 'signals', label: 'Look at you making moves', chapter: 9, theme: 'charcoal', duration: 7, header: 'brand', footer: 'share', enter: 'push', Component: LookAtYou },
   // Business personality: one of five, read from the year (see personality.ts).
-  { ...QUESTION, id: 'persona-q', label: 'Guess your personality', chapter: 8, theme: 'cocoa', enter: 'diagonal', ask: asks.persona },
+  { ...QUESTION, id: 'persona-q', label: 'Guess your personality', chapter: 10, theme: 'cocoa', enter: 'diagonal', ask: asks.persona },
   {
     ...ANSWER,
     id: 'persona',
     label: `You’re ${personality.article} ${personality.name}`,
-    chapter: 8,
+    chapter: 10,
     theme: 'cocoa',
     duration: 8,
     footer: 'share',
     ask: asks.persona,
     Component: Personality,
   },
-  { ...QUESTION, id: 'plan-q', label: 'So, what’s the plan for 2027?', chapter: 8, theme: 'mint', enter: 'iris', ask: asks.plan },
-  { ...ANSWER, id: 'plan', label: 'The plan for 2027', chapter: 8, theme: 'mint', duration: 7, footer: 'share', ask: asks.plan, Component: Plan },
+  { ...QUESTION, id: 'plan-q', label: 'So, what’s the plan for 2027?', chapter: 11, theme: 'mint', enter: 'iris', ask: asks.plan },
+  { ...ANSWER, id: 'plan', label: 'The plan for 2027', chapter: 11, theme: 'mint', duration: 7, footer: 'share', ask: asks.plan, Component: Plan },
 ]
 
-export const CHAPTERS = 8
+/** One progress segment per section; the cover sits outside them. */
+export const CHAPTERS = Math.max(...slides.map((s) => s.chapter))

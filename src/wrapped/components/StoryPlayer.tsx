@@ -430,7 +430,7 @@ interface ProgressBarProps {
 }
 
 /**
- * Eight segments, one per chapter. The current segment fills slide by slide. While autoplay
+ * One segment per section of the story. The current segment fills slide by slide. While autoplay
  * is on, the fill itself is the timer: a CSS animation whose end advances the story, so
  * holding or pausing simply pauses the animation.
  */
