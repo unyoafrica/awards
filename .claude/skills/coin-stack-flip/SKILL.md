@@ -1,6 +1,6 @@
 ---
 name: coin-stack-flip
-description: Turn a coin-stack image (a stack of coins plus one coin floating above it, transparent PNG/WEBP) into a GIF/MP4 where every coin drops into the stack, the top coin lands, flips up and floats in the exact pose of the source image. Use when asked to animate coins stacking, a coin flipping off a stack, or to "make the coin flip like the reference".
+description: Turn a coin-stack image (a stack of coins plus one coin floating above it, transparent PNG/WEBP) into a GIF/MP4 where the stack settles in subtly, the top coin, flips up and floats in the exact pose of the source image. Use when asked to animate coins stacking, a coin flipping off a stack, or to "make the coin flip like the reference".
 ---
 
 # Coin stack → drop → flip → float
@@ -29,8 +29,10 @@ Writes `coin-stack-flip.gif`, `coin-stack-flip.mp4`, `geometry.json`.
    floating silhouette as face-ellipse ∪ shifted-ellipse ∪ band (centre, radius,
    minor radius, tilt θ, rim depth d); fits the stack's top face ellipse; finds the
    coin pitch by autocorrelation of the stack's centre column.
-2. **Cut-outs**: the stack's top coin (face + rim) is the sprite for every falling coin;
-   once the stack is complete it swaps to the exact source stack (invisible swap).
+2. **Cut-outs**: each stack coin is its own source pixels (with the top coin's face
+   underneath, seen only while the coins are spread apart); the top stack coin
+   (face + rim) is the sprite for the coin that will flip. Once settled, it crossfades
+   to the exact source stack.
 3. **Textures**: face texture = floating face unwarped to a disc; rim texture = the
    top stack coin's rim unrolled (x across, depth down).
 4. **Flip renderer** (`render_coin`): orthographic disc — face ellipse `ry = R·|sin α|`,
@@ -41,9 +43,10 @@ Writes `coin-stack-flip.gif`, `coin-stack-flip.mp4`, `geometry.json`.
 ## Motion (copied from the reference coin-flip clip)
 | Beat | Timing | Notes |
 |---|---|---|
-| Drops | 0.24 s stagger, gravity 7200 px/s² | bottom coin first, two-hop landing bounce |
-| Top coin lands | +18 px bounce | then a 0.3 s rest |
-| Wind-up | 0.16 s | tips back 5° (anticipation) |
+| Stack settles | 0–0.9 s | subtle: coins start spread upward 26 px per level, fade in as one layer and close together with ease-out-cubic, bottom coin first (3-step stagger) |
+| Hand-over | 0.95–1.1 s | crossfade to the exact source stack (no pop) |
+| Hold | 0.9–1.4 s | let the eye read the stack |
+| Wind-up | 1.4–1.56 s | top coin tips back 5° (anticipation) |
 | Flip | 1.5 s | spin eases in over the first 25 %, then long ease-out deceleration; position eases out with a slight overshoot (back 1.15); one full turn + final tilt |
 | Flash | mid-flip | face brightens as it turns to camera (≤12 % gain) |
 | Edge-on | ~0.2 s in | rim flare + burst of gold dust |

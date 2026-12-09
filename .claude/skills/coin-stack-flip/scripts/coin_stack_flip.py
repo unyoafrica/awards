@@ -141,14 +141,25 @@ def cutouts(src_p, g):
     def region(i):
         lo = gy if i == 0 else seam_y(st, X, i)
         hi = seam_y(st, X, i + 1) if i < st["count"] - 1 else H + 1
-        # soft 1px boundary so neighbouring regions sum to exactly 1
-        wlo = np.clip(Y - lo + .5, 0, 1); whi = np.clip(hi - Y + .5, 0, 1)
-        if i == 0: wlo = (Y >= gy).astype(float)
-        return (wlo * whi)[..., None]
+        # hard boundaries: regions partition the pixels exactly
+        wlo = (Y >= gy) if i == 0 else (Y >= lo)
+        whi = Y < hi
+        return (wlo & whi).astype(np.float32)[..., None]
     regions = [src_p * region(i) for i in range(st["count"])]
+    # per-coin sprites at their resting place: the coin's own source pixels, with the
+    # top coin's face underneath (only seen while the coins are spread apart)
+    sprites = []
+    for i in range(st["count"]):
+        spr = np.zeros_like(src_p)
+        if i:
+            under = np.zeros_like(src_p); over(under, regions[0], 0, int(round(st["pitch"] * i)))
+            # face underlay only where the coin above is not fully opaque in the source
+            spr = under * (1 - regions[i - 1][..., 3:4])
+        over(spr, regions[i])
+        sprites.append(spr)
     floating = src_p.copy(); floating[gy:] = 0
     stack_exact = src_p.copy(); stack_exact[:gy] = 0
-    return regions, floating, stack_exact
+    return regions, sprites, floating, stack_exact
 
 
 # ----------------------------------------------------------------- textures
@@ -226,20 +237,12 @@ def ease_out_back(t, k=1.3):
 def build_timeline(g, fps):
     st = g["stack"]
     T = {}
-    G = 7200.0                      # px/s² — fast, weighty drop
-    start_y = -st["R"] * 0.9        # face centre above the frame
-    drops = []                      # (index, t_start, t_land); index -1 = the coin that flips
-    order = list(range(st["count"] - 1, -1, -1)) + [-1]
-    t = 0.25
-    for i in order:
-        target = st["cy"] + st["pitch"] * i
-        dur = math.sqrt(2 * (target - start_y) / G)
-        drops.append((i, t, t + dur, target))
-        t += 0.24
-    T["drops"] = drops; T["start_y"] = start_y; T["G"] = G
-    last_land = drops[-1][2]
-    T["stack_exact"] = drops[-2][2] + 0.25          # swap to exact source stack
-    T["wind"] = (last_land + 0.32, last_land + 0.48)  # anticipation
+    # Subtle "accordion" settle (same style as the first SVG animation): coins start
+    # slightly spread upward, fade in and close together, bottom coin first.
+    T["intro"] = (0.0, 0.9)
+    T["spread"] = 26.0                 # px of extra gap per level at the start
+    T["stack_exact"] = T["intro"][1] + 0.05     # swap to exact source stack
+    T["wind"] = (1.4, 1.56)            # hold, then anticipation
     T["flip"] = (T["wind"][1], T["wind"][1] + 1.5)
     T["xfade"] = (T["flip"][1] - 0.12, T["flip"][1] + 0.22)
     T["sweep"] = (T["flip"][1] - 0.05, T["flip"][1] + 0.95)
@@ -250,24 +253,15 @@ def build_timeline(g, fps):
     return T
 
 
-def bounce(tau, amp):
-    """Landing bounce: two decaying hops. tau in seconds since impact."""
-    if tau < 0:
-        return 0.0
-    if tau < 0.14:
-        return -amp * math.sin(math.pi * tau / 0.14)
-    if tau < 0.22:
-        return -amp * 0.28 * math.sin(math.pi * (tau - 0.14) / 0.08)
-    return 0.0
+def settle_offset(tt, level, n, T):
+    """Vertical offset of a coin during the intro. level 0 = bottom coin, n-1 = top."""
+    P = seg(tt, *T["intro"])
+    k = clamp((P * (n + 2) - level) / 3)
+    return -(1 - ease_out_cubic(k)) * T["spread"] * (n - level)
 
 
-def drop_y(tt, d, T):
-    i, t0, t1, target = d
-    if tt < t0:
-        return None
-    if tt < t1:
-        return T["start_y"] + 0.5 * T["G"] * (tt - t0) ** 2
-    return target + bounce(tt - t1, 14 if i != -1 else 18)
+def intro_fade(tt, T):
+    return ease_out_cubic(clamp(seg(tt, *T["intro"]) * 2.5))
 
 
 # ----------------------------------------------------------------- frames
@@ -289,7 +283,7 @@ def main():
     print("geometry", json.dumps(g, default=lambda v: round(float(v), 2)))
 
     src_p = premul(src)
-    regions, floating, stack_exact = cutouts(src_p, g)
+    regions, sprites, floating, stack_exact = cutouts(src_p, g)
     coin0 = regions[0]                      # top coin of the stack: face + rim
     face_t, edge_t = textures(src, g)
     fy0 = int(np.argmax(floating[..., 3].max(1) > 0))
@@ -331,25 +325,23 @@ def main():
         tt = fi / args.fps
         canvas = np.zeros((H, W, 4), np.float32)
 
-        # ---- stack
-        if tt >= T["stack_exact"]:
+        # ---- stack + resting top coin (subtle settle, faded in as one layer)
+        n = st["count"] + 1            # stack coins + the coin that will flip
+        xf = seg(tt, T["stack_exact"], T["stack_exact"] + 0.15)   # hand-over to exact source
+        if xf >= 1:
             over(canvas, stack_exact)
         else:
-            for d in T["drops"][:-1]:
-                i = d[0]; y = drop_y(tt, d, T)
-                if y is None:
-                    continue
-                off = y - st["cy"]           # coin0 sprite lives at index 0
-                img, iy = shift_sub(coin0, off)
-                over(canvas, img, 0, iy)
-
-        # ---- the coin that flips
-        d = T["drops"][-1]
-        y = drop_y(tt, d, T)
-        layer_alpha = 1.0
-        if y is not None and tt < T["wind"][0]:
-            img, iy = shift_sub(coin0, y - st["cy"])
-            over(canvas, img, 0, iy)
+            lay = np.zeros_like(canvas)
+            for i in range(st["count"] - 1, -1, -1):
+                off = settle_offset(tt, st["count"] - 1 - i, n, T)
+                img, iy = shift_sub(sprites[i], off)
+                over(lay, img, 0, iy)
+            canvas += (lay * (1 - xf) + stack_exact * xf) * intro_fade(tt, T)
+        if tt < T["wind"][0]:
+            off = -st["pitch"] + settle_offset(tt, n - 1, n, T)
+            img, iy = shift_sub(coin0, off)
+            lay = np.zeros_like(canvas); over(lay, img, 0, iy)
+            over(canvas, lay * intro_fade(tt, T))
         elif tt >= T["wind"][0]:
             p, k = pose_at(tt)
             # flash as the face turns toward camera/light (reference: face blooms mid-flip)
