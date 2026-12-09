@@ -1512,6 +1512,10 @@ ol {
   width: 358px;
 }
 
+.s-persona__copy .t-serif {
+  color: var(--accent);
+}
+
 .s-persona__name {
   font-weight: 600;
   font-size: 64px;
@@ -1527,9 +1531,15 @@ ol {
   color: var(--muted);
 }
 
-/* The sticker. Each layer is a flat plane placed in depth inside one 3D scene. */
+/* The sticker. Each layer is a flat plane placed in depth inside one 3D scene.
+   Gold and cream on cocoa, from the personality palette. */
 .pb-stage {
   position: relative;
+  --pb-fill: #edb950;
+  --pb-text: #2b1b00;
+  --pb-petals: #fff3dc;
+  --pb-ink: #2b1b00;
+  --pb-tongue: #e9785d;
 }
 
 .pb-fade {

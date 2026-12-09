@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useId, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { Personality } from '../personality'
 import { QartLogo } from './QartLogo'
@@ -84,20 +84,11 @@ export function PersonalityBadge({ p }: { p: Personality }) {
     py.set(0)
   }
 
-  const colors = {
-    '--pb-fill': p.badge.fill,
-    '--pb-text': p.badge.text,
-    '--pb-petals': p.badge.petals,
-    '--pb-ink': p.badge.ink,
-    '--pb-tongue': p.badge.tongue,
-    width: SIZE,
-    height: SIZE,
-  } as CSSProperties
 
   return (
     <div
       className="pb-stage"
-      style={colors}
+      style={{ width: SIZE, height: SIZE }}
       data-still={reduce || undefined}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}

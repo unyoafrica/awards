@@ -47,13 +47,13 @@ export const slides: SlideDef[] = [
   { id: 'progress', label: '2026 a year of progress', chapter: 8, theme: 'charcoal', duration: 4, header: 'brand', footer: 'nav', enter: 'wipe', Component: Progress },
   { id: 'signals', label: 'Look at you making moves', chapter: 8, theme: 'charcoal', duration: 7, header: 'brand', footer: 'share', enter: 'push', Component: LookAtYou },
   // Business personality: one of five, read from the year (see personality.ts).
-  { ...QUESTION, id: 'persona-q', label: 'What’s your business personality?', chapter: 8, theme: personality.theme, enter: 'diagonal', ask: asks.persona },
+  { ...QUESTION, id: 'persona-q', label: 'What’s your business personality?', chapter: 8, theme: 'cocoa', enter: 'diagonal', ask: asks.persona },
   {
     ...ANSWER,
     id: 'persona',
     label: `You’re ${personality.article} ${personality.name}`,
     chapter: 8,
-    theme: personality.theme,
+    theme: 'cocoa',
     duration: 8,
     footer: 'share',
     ask: asks.persona,

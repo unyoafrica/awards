@@ -24,6 +24,8 @@ export interface Theme {
     | { kind: 'none' }
   /** Browser chrome colour while this theme is on screen. */
   meta: string
+  /** Highlight for the italic serif line, where it differs from the text colour. */
+  accent?: string
 }
 
 export const themes = {
@@ -131,19 +133,20 @@ export const themes = {
     backdrop: { kind: 'contour', layout: 'sun', color: '#6E62E0', opacity: 0.12 },
     meta: '#a198f8',
   },
-  // The business personality screens, after the sticker reference: navy on blush pink.
-  blush: {
-    bg: '#fcd6e1',
-    fg: '#1b1f8f',
-    muted: 'rgba(27,31,143,0.72)',
-    ctrlTop: 'rgba(27,31,143,0.5)',
-    ctrlBottom: '#1b1f8f',
-    shareBg: '#1b1f8f',
-    shareFg: '#fcd6e1',
-    progress: '#1b1f8f',
-    progressTrack: 'rgba(27,31,143,0.16)',
-    backdrop: { kind: 'contour', layout: 'sun', color: '#ec97b2', opacity: 0.35 },
-    meta: '#fcd6e1',
+  // The business personality screens: deep cocoa with gold, from the personality frame.
+  cocoa: {
+    bg: '#2b1b00',
+    fg: '#ffffff',
+    muted: 'rgba(255,255,255,0.72)',
+    ctrlTop: 'rgba(255,255,255,0.4)',
+    ctrlBottom: '#ffffff',
+    shareBg: '#ffffff',
+    shareFg: '#222222',
+    progress: 'rgba(255,255,255,0.8)',
+    progressTrack: 'rgba(255,255,255,0.48)',
+    backdrop: { kind: 'contour', layout: 'sun', color: '#654009', opacity: 0.2 },
+    meta: '#2b1b00',
+    accent: '#edb950',
   },
 } satisfies Record<string, Theme>
 
@@ -168,5 +171,6 @@ export function themeVars(theme: Theme): Record<string, string> {
     '--share-fg': theme.shareFg,
     '--progress': theme.progress,
     '--progress-track': theme.progressTrack,
+    '--accent': theme.accent ?? theme.fg,
   }
 }
