@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
 import { ArrowClockwise, CaretLeft, CaretRight, Pause, Play, ShareFat, X } from '@phosphor-icons/react'
 import { slides, CHAPTERS } from '../slides'
+import type { SlideDef } from '../slides/types'
 import { themes, themeVars } from '../themes'
+import { chromeTiming, layerVariants, type Change, type TransitionKind } from '../transitions'
+import { AskHeading } from './AskHeading'
 import { Backdrop } from './Backdrop'
 import { QartLogo } from './QartLogo'
 import { ShareSheet } from './ShareSheet'
@@ -11,6 +23,27 @@ import { store } from '../data'
 
 const HOLD_MS = 220
 const SWIPE_PX = 44
+const FRAME_W = 390
+
+/** Where a transition opens from when it was not started by a tap: the middle, or a button. */
+const CENTER = { x: 195, y: 422 }
+const PREV_AT = { x: 306, y: 805 }
+const NEXT_AT = { x: 354, y: 805 }
+
+/** How long the answer waits for its question to finish moving up. */
+const ANSWER_WAIT_MS = 340
+
+interface Nav {
+  index: number
+  /** Bumps on every change of screen, so a screen shown again replays its entrance. */
+  visit: number
+  change: Change
+}
+
+const FIRST: Change = { kind: 'fade', dir: 1, ...CENTER, draw: true }
+
+/** The latest change of screen, read by screens that are on their way out. */
+const ChangeContext = createContext<Change>(FIRST)
 
 /** `?slide=4` opens the story on the fourth slide, so a single slide can be linked to. */
 function initialIndex() {
@@ -20,9 +53,9 @@ function initialIndex() {
 
 export function StoryPlayer() {
   const reduce = useReducedMotion()
-  const [index, setIndex] = useState(initialIndex)
-  const [dir, setDir] = useState<1 | -1>(1)
-  const [visit, setVisit] = useState(0)
+  const [nav, setNav] = useState<Nav>(() => ({ index: initialIndex(), visit: 0, change: FIRST }))
+  const { index, visit, change } = nav
+  const origin = useRef(CENTER)
   const [playing, setPlaying] = useState(false)
   const [holding, setHolding] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -34,15 +67,29 @@ export function StoryPlayer() {
   const last = index === slides.length - 1
   const paused = !playing || holding || sheetOpen || hidden || closed
 
-  const go = useCallback((to: number) => {
-    setIndex((current) => {
-      const next = Math.max(0, Math.min(slides.length - 1, to))
-      if (next === current) return current
-      setDir(next > current ? 1 : -1)
-      setVisit((v) => v + 1)
-      return next
-    })
-  }, [])
+  /**
+   * Moves to another screen and picks how it arrives. A question hands over to its own
+   * answer by moving its words; otherwise the screen being entered (or, going back, the
+   * screen being left) names its transition, so back always plays forward in reverse.
+   */
+  const go = useCallback(
+    (to: number) => {
+      const at = origin.current
+      setNav((cur) => {
+        const target = Math.max(0, Math.min(slides.length - 1, to))
+        if (target === cur.index) return cur
+        const from = slides[cur.index]
+        const dest = slides[target]
+        const dir = target > cur.index ? 1 : -1
+        let kind: TransitionKind = dir > 0 ? dest.enter : from.enter
+        if (reduce || Math.abs(target - cur.index) > 1) kind = 'fade'
+        if (kind === 'morph' && (!from.ask || from.ask !== dest.ask)) kind = 'fade'
+        const draw = !reduce && kind !== 'morph' && from.theme !== dest.theme
+        return { index: target, visit: cur.visit + 1, change: { kind, dir, x: at.x, y: at.y, draw } }
+      })
+    },
+    [reduce],
+  )
 
   const next = useCallback(() => {
     if (index === slides.length - 1) {
@@ -54,7 +101,22 @@ export function StoryPlayer() {
   }, [go, index])
 
   const prev = useCallback(() => go(index - 1), [go, index])
-  const replay = useCallback(() => setVisit((v) => v + 1), [])
+
+  const replay = useCallback(() => {
+    setNav((cur) => ({ ...cur, visit: cur.visit + 1, change: { kind: 'fade', dir: 1, ...CENTER, draw: false } }))
+  }, [])
+
+  // A question screen shows its answer on its own once it has been read, even with
+  // autoplay off. Coming back to a question leaves it on screen.
+  const reveal = slide.askSize === 'big' && change.dir > 0 && !playing && !holding && !sheetOpen && !hidden && !closed
+  useEffect(() => {
+    if (!reveal) return
+    const timer = window.setTimeout(() => {
+      origin.current = CENTER
+      go(index + 1)
+    }, slide.duration * 1000)
+    return () => window.clearTimeout(timer)
+  }, [reveal, go, index, visit, slide.duration])
 
   // Pause the story while the tab is in the background.
   useEffect(() => {
@@ -70,6 +132,7 @@ export function StoryPlayer() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (sheetOpen || closed || e.metaKey || e.ctrlKey || e.altKey) return
+      origin.current = CENTER
       if (e.key === 'ArrowRight') next()
       else if (e.key === 'ArrowLeft') prev()
       else if (e.key === ' ' || e.key === 'k') {
@@ -103,6 +166,9 @@ export function StoryPlayer() {
     setHolding(false)
     const dx = e.clientX - p.x
     const dy = e.clientY - p.y
+    const rect = e.currentTarget.getBoundingClientRect()
+    const scale = rect.width / FRAME_W
+    origin.current = { x: (e.clientX - rect.left) / scale, y: (e.clientY - rect.top) / scale }
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
       if (dx < 0) next()
       else prev()
@@ -113,7 +179,6 @@ export function StoryPlayer() {
       return
     }
     if (p.held) return
-    const rect = e.currentTarget.getBoundingClientRect()
     if ((e.clientX - rect.left) / rect.width < 0.3) prev()
     else next()
   }
@@ -124,12 +189,8 @@ export function StoryPlayer() {
     setHolding(false)
   }
 
-  const SlideComponent = slide.Component
-
   return (
-    <div className="wr-device" style={themeVars(theme)} data-holding={holding}>
-      <Backdrop theme={theme} themeKey={slide.theme} />
-
+    <div className="wr-device" style={{ ...themeVars(theme), ...chromeTiming(change) }} data-holding={holding}>
       <div
         className="wr-viewport"
         onPointerDown={onPointerDown}
@@ -138,25 +199,11 @@ export function StoryPlayer() {
         onContextMenu={(e) => e.preventDefault()}
         aria-hidden={sheetOpen || closed}
       >
-        <AnimatePresence initial={false} custom={dir}>
-          <motion.section
-            key={`${slide.id}-${visit}`}
-            className="wr-slide"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
-            custom={dir}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.25, ease: EASE_OUT } }}
-            exit={{
-              opacity: 0,
-              filter: reduce ? 'none' : 'blur(4px)',
-              transform: reduce ? 'none' : `translateY(${dir * -14}px)`,
-              transition: { duration: 0.22, ease: EASE_OUT },
-            }}
-          >
-            <SlideComponent onReplay={replay} visit={visit} />
-          </motion.section>
-        </AnimatePresence>
+        <ChangeContext.Provider value={change}>
+          <AnimatePresence initial={false} custom={change}>
+            <Screen key={`${slide.id}-${visit}`} slide={slide} index={index} visit={visit} change={change} onReplay={replay} />
+          </AnimatePresence>
+        </ChangeContext.Provider>
       </div>
 
       <header className="wr-chrome wr-chrome--top" data-dim={holding}>
@@ -239,10 +286,27 @@ export function StoryPlayer() {
             )}
           </AnimatePresence>
           <div className="wr-actions" style={{ marginLeft: 'auto' }}>
-            <button type="button" className="wr-icon-btn wr-icon-btn--bottom" onClick={prev} disabled={index === 0} aria-label="Previous">
+            <button
+              type="button"
+              className="wr-icon-btn wr-icon-btn--bottom"
+              onClick={() => {
+                origin.current = PREV_AT
+                prev()
+              }}
+              disabled={index === 0}
+              aria-label="Previous"
+            >
               <CaretLeft size={16} weight="bold" />
             </button>
-            <button type="button" className="wr-icon-btn wr-icon-btn--bottom" onClick={next} aria-label={last ? 'Finish and share' : 'Next'}>
+            <button
+              type="button"
+              className="wr-icon-btn wr-icon-btn--bottom"
+              onClick={() => {
+                origin.current = NEXT_AT
+                next()
+              }}
+              aria-label={last ? 'Finish and share' : 'Next'}
+            >
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={last ? 'end' : 'next'}
@@ -283,8 +347,7 @@ export function StoryPlayer() {
               onClick={() => {
                 setClosed(false)
                 setSheetOpen(false)
-                setVisit((v) => v + 1)
-                setIndex(0)
+                setNav((cur) => ({ index: 0, visit: cur.visit + 1, change: FIRST }))
               }}
             >
               Watch again
@@ -299,6 +362,62 @@ export function StoryPlayer() {
       </p>
     </div>
   )
+}
+
+interface ScreenProps {
+  slide: SlideDef
+  index: number
+  visit: number
+  change: Change
+  onReplay: () => void
+}
+
+/**
+ * One screen of the story. It carries its own colours and backdrop so that every
+ * transition moves, clips or turns the whole screen as one piece.
+ */
+function Screen({ slide, index, visit, change, onReplay }: ScreenProps) {
+  const present = useIsPresent()
+  const latest = useContext(ChangeContext)
+  const morphIn = change.kind === 'morph'
+  const morphOut = !present && latest.kind === 'morph' && latest.dir < 0
+  const size = slide.askSize ?? 'small'
+  const { Component, Scenery } = slide
+
+  return (
+    <motion.section
+      className="wr-slide wr-layer"
+      style={themeVars(themes[slide.theme])}
+      data-morph-out={morphOut || undefined}
+      aria-roledescription="slide"
+      aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
+      custom={change}
+      variants={layerVariants}
+      initial="enter"
+      animate="center"
+      exit="exit"
+    >
+      <Backdrop theme={themes[slide.theme]} draw={change.draw} />
+      {Scenery && <Scenery />}
+      {Component && (
+        <Deferred ms={morphIn && change.dir > 0 ? ANSWER_WAIT_MS : 0}>
+          <Component onReplay={onReplay} visit={visit} />
+        </Deferred>
+      )}
+      {slide.ask && <AskHeading ask={slide.ask} size={size} from={morphIn ? (size === 'big' ? 'small' : 'big') : null} />}
+    </motion.section>
+  )
+}
+
+/** Holds content back for a moment, so the answer arrives once the question has moved. */
+function Deferred({ ms, children }: { ms: number; children: ReactNode }) {
+  const [ready, setReady] = useState(ms <= 0)
+  useEffect(() => {
+    if (ms <= 0) return
+    const timer = window.setTimeout(() => setReady(true), ms)
+    return () => window.clearTimeout(timer)
+  }, [ms])
+  return ready ? children : null
 }
 
 interface ProgressBarProps {

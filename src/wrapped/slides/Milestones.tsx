@@ -7,7 +7,6 @@ import badge10Still from '../assets/badge-10-still.webp'
 import badge50Still from '../assets/badge-50-still.webp'
 import badge100Still from '../assets/badge-100-still.webp'
 import { Fade, Lines } from '../components/Reveal'
-import { SmallQuestion } from './Question'
 import { SPRING_POP } from '../motion'
 import { badges } from '../data'
 
@@ -54,8 +53,6 @@ export function Milestones() {
   const reduce = useReducedMotion()
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={['What', 'milestones', 'did you cross?']} />
-
       <div className="s-badges" aria-label={`Badges earned: ${badges.join(', ')} orders`} role="img">
         {SPECS.map((b) => (
           <motion.div

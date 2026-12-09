@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 import megaphone from '../assets/megaphone.webp'
 import { Fade } from '../components/Reveal'
-import { SmallQuestion } from './Question'
 import { EASE_IN_OUT, EASE_OUT, SPRING_SOFT } from '../motion'
 import { plan } from '../data'
 
@@ -9,7 +8,6 @@ export function Plan() {
   const reduce = useReducedMotion()
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={['So what’s', 'the plan', 'for 2027?']} />
       <div className="s-plan">
         <motion.img
           className="s-plan__art"

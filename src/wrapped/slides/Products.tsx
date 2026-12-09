@@ -1,6 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Fade, Lines } from '../components/Reveal'
-import { SmallQuestion } from './Question'
 import { DURATION, EASE_IN_OUT, EASE_OUT, SPRING_SOFT } from '../motion'
 import { bestseller, products } from '../data'
 
@@ -8,8 +7,6 @@ export function Bestseller() {
   const reduce = useReducedMotion()
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={['What', 'was your', 'bestseller?']} />
-
       <motion.div
         className="s-best__frame"
         initial={reduce ? false : { opacity: 0, transform: 'translateY(-48px) rotate(-7deg) scale(1.04)' }}
@@ -52,7 +49,6 @@ export function Shelf() {
   const reduce = useReducedMotion()
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={['What else', 'flew off', 'your shelf?']} />
       <Fade className="s-shelf__caption" delay={0.18} y={6}>
         Ranked by units sold
       </Fade>

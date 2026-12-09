@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowCounterClockwise } from '@phosphor-icons/react'
 import { CountUp, Fade, Lines } from '../components/Reveal'
-import { SmallQuestion } from './Question'
 import { DURATION, EASE_IN_OUT, EASE_OUT, SPRING_POP } from '../motion'
+import { usePhase } from '../clock'
 import { customers, regulars } from '../data'
 import type { SlideProps } from './types'
 
@@ -26,30 +26,28 @@ const SPECKS: [number, number, number][] = [
   [29, 642, 4],
 ]
 
-/** A quiet field of falling ticks, like receipts drifting past. */
+/** A quiet field of falling ticks, like receipts drifting past. Runs on the page clock. */
 export function TickField() {
-  const reduce = useReducedMotion()
   return (
-    <div className="s-ticks" aria-hidden>
+    <div className="s-ticks wr-scenery" aria-hidden>
       {TICKS.map(([x, y, h], i) => (
-        <motion.i
-          key={`t${i}`}
-          style={{ left: x, top: y, height: h, background: i % 2 ? 'rgba(255,255,255,0.7)' : '#ffd167' }}
-          initial={{ opacity: 0 }}
-          animate={reduce ? { opacity: 0.8 } : { opacity: [0, 0.9, 0.9, 0], y: [-10, 0, 14, 22] }}
-          transition={{ duration: 3.6, ease: 'easeInOut', repeat: Infinity, delay: i * 0.37, times: [0, 0.2, 0.75, 1] }}
-        />
+        <Tick key={`t${i}`} x={x} y={y} h={h} i={i} />
       ))}
       {SPECKS.map(([x, y, s], i) => (
-        <motion.b
-          key={`s${i}`}
-          style={{ left: x, top: y, width: s, height: s }}
-          animate={reduce ? undefined : { opacity: [0.2, 0.9, 0.2] }}
-          transition={{ duration: 2.4, ease: 'easeInOut', repeat: Infinity, delay: i * 0.5 }}
-        />
+        <Speck key={`s${i}`} x={x} y={y} s={s} i={i} />
       ))}
     </div>
   )
+}
+
+function Tick({ x, y, h, i }: { x: number; y: number; h: number; i: number }) {
+  const delay = usePhase(3.6, i * 0.37)
+  return <i style={{ left: x, top: y, height: h, background: i % 2 ? 'rgba(255,255,255,0.7)' : '#ffd167', animationDelay: delay }} />
+}
+
+function Speck({ x, y, s, i }: { x: number; y: number; s: number; i: number }) {
+  const delay = usePhase(2.4, i * 0.5)
+  return <b style={{ left: x, top: y, width: s, height: s, animationDelay: delay }} />
 }
 
 // Column geometry from the Figma group: position, column width, ring sizes, ring overlap.
@@ -66,9 +64,6 @@ export function Customers({ onReplay }: SlideProps) {
 
   return (
     <div className="wr-slide">
-      <TickField />
-      <SmallQuestion lines={['how many people', 'bought from', 'you?']} />
-
       {regulars.map((r, c) => {
         const col = COLUMNS[c]
         const base = 0.2 + c * 0.08

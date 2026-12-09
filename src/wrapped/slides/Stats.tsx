@@ -4,22 +4,19 @@ import cart from '../assets/cart.webp'
 import map from '../assets/map.webp'
 import signpost from '../assets/signpost.webp'
 import { CountUp, Fade, Lines } from '../components/Reveal'
-import { SmallQuestion } from './Question'
 import { SPRING_POP, SPRING_SOFT } from '../motion'
 import { areas, deliveries, sales } from '../data'
 
 interface StatLayoutProps {
-  question: string[]
   art: ReactNode
   value: number
   caption: string
   note: string[]
 }
 
-function StatLayout({ question, art, value, caption, note }: StatLayoutProps) {
+function StatLayout({ art, value, caption, note }: StatLayoutProps) {
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={question} />
       {art}
       <div className="s-stat__copy">
         <div className="s-stat__figure">
@@ -69,7 +66,6 @@ function FloatingArt({ src, alt, box, img, tilt = -6 }: FloatingArtProps) {
 export function Sales() {
   return (
     <StatLayout
-      question={['How many', 'sales did you', 'make this year ?']}
       art={
         <FloatingArt
           src={cart}
@@ -88,7 +84,6 @@ export function Sales() {
 export function Travel() {
   return (
     <StatLayout
-      question={['How far did', 'your orders', 'travel ?']}
       art={
         <FloatingArt
           src={map}
@@ -110,7 +105,6 @@ export function Area() {
   const top = areas[0]
   return (
     <div className="wr-slide">
-      <SmallQuestion lines={['Which area', 'ordered most ?']} />
       <div className="s-area__name">
         <Lines className="s-area__big" lines={[top.name]} delay={0.15} />
         <Lines className="t-serif" lines={['Showed up !']} delay={0.32} descender />

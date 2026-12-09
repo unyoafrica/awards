@@ -136,16 +136,17 @@ ol {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
     0 40px 120px -30px rgba(0, 0, 0, 0.7);
+  --chrome: var(--chrome-dur, 400ms) ease var(--chrome-delay, 0ms);
   transition:
     --bg 560ms var(--ease-in-out),
-    --fg 400ms ease,
-    --muted 400ms ease,
-    --ctrl-top 400ms ease,
-    --ctrl-bottom 400ms ease,
-    --share-bg 400ms ease,
-    --share-fg 400ms ease,
-    --progress 400ms ease,
-    --progress-track 400ms ease;
+    --fg var(--chrome),
+    --muted var(--chrome),
+    --ctrl-top var(--chrome),
+    --ctrl-bottom var(--chrome),
+    --share-bg var(--chrome),
+    --share-fg var(--chrome),
+    --progress var(--chrome),
+    --progress-track var(--chrome);
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -169,6 +170,15 @@ ol {
 .wr-contour {
   position: absolute;
   overflow: visible;
+  rotate: var(--r0);
+  animation: wr-drift 28s ease-in-out infinite;
+}
+
+/* A few degrees of drift so the screen never feels frozen while you read. */
+@keyframes wr-drift {
+  0%,
+  100% { rotate: var(--r0); }
+  50% { rotate: calc(var(--r0) + var(--dr)); }
 }
 
 .wr-dots {
@@ -184,11 +194,36 @@ ol {
   inset: 0;
   z-index: 1;
   cursor: pointer;
+  /* Depth for the cube turn between chapters. */
+  perspective: 1100px;
 }
 
 .wr-slide {
   position: absolute;
   inset: 0;
+}
+
+/* One full screen: its own colour, backdrop and content, so it can move as a piece. */
+.wr-layer {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/*
+ * Going back from an answer to its question: this screen fades its answer out while the
+ * question screen underneath shows through, so its own copy of the shared parts steps aside.
+ */
+.wr-layer[data-morph-out] {
+  background: transparent;
+}
+
+.wr-layer[data-morph-out] .wr-backdrop,
+.wr-layer[data-morph-out] .wr-scenery,
+.wr-layer[data-morph-out] .ask {
+  visibility: hidden;
 }
 
 /* ---------- Chrome ---------- */
@@ -386,14 +421,59 @@ ol {
   letter-spacing: var(--track-display);
 }
 
-.t-question-sm {
+.ask {
   position: absolute;
+  z-index: 1;
+}
+
+/* Asked on its own screen, centred vertically like the Figma question frames. */
+.ask--big {
+  top: 50%;
+  translate: 0 -50%;
+  font-weight: 600;
+  font-size: 52px;
+  line-height: 52px;
+  letter-spacing: var(--track-display);
+}
+
+/* Pinned top-left above the answer. */
+.ask--small {
   left: 16px;
   top: 120px;
   font-weight: 700;
   font-size: 24px;
   line-height: 28px;
   letter-spacing: var(--track-title);
+}
+
+.ask--ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ask__line {
+  display: block;
+  white-space: pre;
+}
+
+.ask__mask {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  /* Room for descenders inside the mask without changing the line height. */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.ask__mask--open {
+  overflow: visible;
+}
+
+/* Line height 1 so the box is exactly one em: scaling a word scales its glyphs exactly. */
+.ask__word {
+  display: inline-block;
+  line-height: 1;
+  transform-origin: 0 0;
 }
 
 .t-stat {
@@ -438,12 +518,6 @@ ol {
 }
 
 /* ---------- Slides ---------- */
-
-.s-question {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-}
 
 /* Cover */
 .s-cover__chip {
@@ -809,6 +883,8 @@ ol {
   position: absolute;
   display: block;
   width: 1px;
+  opacity: 0;
+  animation: wr-tick 3.6s ease-in-out infinite;
 }
 
 .s-ticks b {
@@ -816,6 +892,20 @@ ol {
   display: block;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.4);
+  animation: wr-speck 2.4s ease-in-out infinite;
+}
+
+@keyframes wr-tick {
+  0% { opacity: 0; transform: translateY(-10px); }
+  20% { opacity: 0.9; transform: translateY(0px); }
+  75% { opacity: 0.9; transform: translateY(14px); }
+  100% { opacity: 0; transform: translateY(22px); }
+}
+
+@keyframes wr-speck {
+  0%,
+  100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
 }
 
 /* Customers */
@@ -1394,5 +1484,15 @@ ol {
   .wr-device,
   .wr-stage {
     transition-duration: 0ms;
+  }
+
+  .wr-contour,
+  .s-ticks i,
+  .s-ticks b {
+    animation: none;
+  }
+
+  .s-ticks i {
+    opacity: 0.8;
   }
 }
