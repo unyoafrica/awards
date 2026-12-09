@@ -12,13 +12,21 @@ synthesised, from face and rim textures lifted from the source.
 
 ## Run
 ```bash
-pip install opencv-python-headless scipy pillow numpy   # ffmpeg must be on PATH
-python3 .claude/skills/coin-stack-flip/scripts/coin_stack_flip.py SOURCE.png OUT_DIR
+pip install opencv-python-headless scipy pillow numpy cairosvg   # ffmpeg must be on PATH
+python3 .claude/skills/coin-stack-flip/scripts/coin_stack_flip.py SOURCE.png OUT_DIR [--logo LOGO.svg]
 ```
+This repo's version: `--logo public/coin/assets/logo.svg` with the source image of the coin stack.
 Options: `--fps 25`, `--gif-width 480`, `--bg none` (default: transparent background) or a hex
 colour such as `--bg ffffff` for an opaque GIF, `--keep-frames` (RGBA PNG frames).
 Writes `coin-stack-flip.gif`, `coin-stack-flip.webp` (transparent only, smooth 8-bit alpha),
 `coin-stack-flip.mp4` (no alpha: on white or the `--bg` colour), `geometry.json`.
+
+Logo: `--logo` (SVG or PNG; its alpha is the shape, colour is ignored) is stamped as a raised
+emblem on the face of the coin that flips: slightly richer gold, fine sandblasted grain, a bevel
+lit from the image's upper right and a soft contact shadow. It is applied in the coin's disc
+coordinates, so it foreshortens and flips with the coin. `--logo-width 0.5` (fraction of the
+diameter), `--logo-rotate 0` (level with the coin's tilt). The final frame then equals the
+source with the logo stamped on the floating coin.
 
 Transparent GIF: alpha is on/off, thresholded at 50 % with un-premultiplied colours, so
 edges have no white halo on any background. Use the WebP where smooth edges matter.

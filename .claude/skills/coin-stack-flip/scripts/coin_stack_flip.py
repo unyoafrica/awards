@@ -222,6 +222,60 @@ def render_coin(p, face_t, edge_t, face_gain=1.0):
     return out, x0, y0
 
 
+# ----------------------------------------------------------------- logo stamp
+def load_logo_mask(path, px=1024):
+    if path.lower().endswith(".svg"):
+        import io, cairosvg
+        png = cairosvg.svg2png(url=path, output_width=px)
+        im = Image.open(io.BytesIO(png)).convert("RGBA")
+    else:
+        im = Image.open(path).convert("RGBA")
+    a = np.asarray(im).astype(np.float32)[..., 3] / 255
+    if a.max() == a.min():  # no alpha: use luminance
+        a = 1 - np.asarray(im.convert("L")).astype(np.float32) / 255
+    ys, xs = np.where(a > 0.02)
+    return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def logo_effect(mask, N, width, rotate_deg, light_uv, seed=3):
+    """Per-pixel RGB multiplier (N,N,3) in disc coordinates u,v ∈ [-1,1]: a raised stamp
+    with a sandblasted grain, a lit bevel and a soft contact shadow."""
+    h, w = mask.shape
+    sc = width * N / w                          # mask px -> disc px (width = fraction of the diameter)
+    th = math.radians(rotate_deg); c, s_ = math.cos(th), math.sin(th)
+    M = np.array([[c * sc, -s_ * sc, 0], [s_ * sc, c * sc, 0]], np.float32)
+    M[:, 2] = np.array([N / 2, N / 2]) - M[:, :2] @ np.array([w / 2, h / 2])
+    m = cv2.warpAffine(mask, M, (N, N), flags=cv2.INTER_LINEAR)
+    lx, ly = light_uv; ln = math.hypot(lx, ly); lx, ly = lx / ln, ly / ln
+    b = N * 0.003
+    H = cv2.GaussianBlur(m, (0, 0), b)
+    gy, gx = np.gradient(H)
+    shade = -(gx * lx + gy * ly)
+    shade = shade / (np.abs(shade).max() + 1e-6) * 0.5
+    sh = cv2.warpAffine(m, np.float32([[1, 0, -lx * b * 1.6], [0, 1, -ly * b * 1.6]]), (N, N))
+    sh = cv2.GaussianBlur(sh, (0, 0), b * 1.4) * (1 - m)
+    rng = np.random.default_rng(seed)
+    grain = cv2.GaussianBlur(rng.normal(0, 1, (N, N)).astype(np.float32), (0, 0), 0.8) * 0.06
+    mult = (1 - 0.12 * m + grain * m) * (1 + shade) * (1 - 0.22 * sh)
+    return np.repeat(mult[..., None], 3, axis=2).astype(np.float32)
+
+
+def stamp_screen(img, eff, cx, cy, R, ry, theta_deg):
+    """Apply a disc-space effect to the face ellipse of a straight-alpha RGBA image (in place)."""
+    N = eff.shape[0]; th = math.radians(theta_deg); c, s_ = math.cos(th), math.sin(th)
+    H, W = img.shape[:2]
+    ext = int(R) + 2
+    x0, x1 = max(int(cx) - ext, 0), min(int(cx) + ext, W)
+    y0, y1 = max(int(cy) - ext, 0), min(int(cy) + ext, H)
+    X, Y = np.meshgrid(np.arange(x0, x1) + .0, np.arange(y0, y1) + .0)
+    dx, dy = X - cx, Y - cy
+    u = (c * dx + s_ * dy) / R; v = (-s_ * dx + c * dy) / ry
+    inside = u ** 2 + v ** 2 <= 1
+    f = np.ones((*u.shape, 3), np.float32)
+    f[inside] = sample(eff, (u[inside] + 1) / 2 * (N - 1), (v[inside] + 1) / 2 * (N - 1))
+    img[y0:y1, x0:x1, :3] = np.clip(img[y0:y1, x0:x1, :3] * f, 0, 1)
+
+
 # ----------------------------------------------------------------- easing
 clamp = lambda x, a=0.0, b=1.0: max(a, min(b, x))
 lerp = lambda a, b, t: a + (b - a) * t
@@ -272,6 +326,10 @@ def main():
     ap.add_argument("--bg", default="none",
                     help="'none' = transparent GIF + animated WebP (default); or a hex colour for an opaque GIF")
     ap.add_argument("--keep-frames", action="store_true")
+    ap.add_argument("--logo", help="SVG or PNG stamped (raised) on the face of the coin that flips")
+    ap.add_argument("--logo-width", type=float, default=0.5, help="logo width as a fraction of the coin diameter")
+    ap.add_argument("--logo-rotate", type=float, default=None,
+                    help="logo rotation on the coin face in degrees (default 0: level with the coin's tilt)")
     args = ap.parse_args()
 
     src = np.asarray(Image.open(args.source).convert("RGBA")).astype(np.float32) / 255
@@ -282,9 +340,21 @@ def main():
     json.dump(g, open(os.path.join(args.out, "geometry.json"), "w"), indent=1, default=float)
     print("geometry", json.dumps(g, default=lambda v: round(float(v), 2)))
 
+    flyer_src = src.copy()                  # source with the flyer's logo on the top stack coin
+    if args.logo:
+        mask = load_logo_mask(args.logo)
+        th = math.radians(fl["theta"])
+        # light comes from the upper right of the image; express it in the floating face's disc axes
+        L = (0.55, -0.83)
+        light_uv = (math.cos(th) * L[0] + math.sin(th) * L[1], -math.sin(th) * L[0] + math.cos(th) * L[1])
+        rot = args.logo_rotate or 0.0       # 0 = level with the coin's major axis (tilts with the coin)
+        eff = logo_effect(mask, 1024, args.logo_width, rot, light_uv)
+        stamp_screen(src, eff, fl["cx"], fl["cy"], fl["R"], fl["ry"], fl["theta"])          # final pose
+        stamp_screen(flyer_src, eff, st["cx"], st["cy"], st["R"], st["ry"], 0.0)          # resting on stack
     src_p = premul(src)
     regions, sprites, floating, stack_exact = cutouts(src_p, g)
     coin0 = regions[0]                      # top coin of the stack: face + rim
+    flyer0 = cutouts(premul(flyer_src), g)[0][0] if args.logo else coin0
     face_t, edge_t = textures(src, g)
     fy0 = int(np.argmax(floating[..., 3].max(1) > 0))
 
@@ -341,7 +411,7 @@ def main():
             canvas += (lay * (1 - xf) + stack_exact * xf) * intro_fade(tt, T)
         if tt < T["wind"][0]:
             off = -st["pitch"] + settle_offset(tt, n - 1, n, T)
-            img, iy = shift_sub(coin0, off)
+            img, iy = shift_sub(flyer0, off)
             lay = np.zeros_like(canvas); over(lay, img, 0, iy)
             over(canvas, lay * intro_fade(tt, T))
         elif tt >= T["wind"][0]:
@@ -370,7 +440,7 @@ def main():
                     one = np.zeros_like(canvas); over(one, coin, x0, y0)
                     syn += one / nsub
                 if a_in < 1:
-                    base = np.zeros_like(canvas); over(base, coin0, 0, -int(st["pitch"]))
+                    base = np.zeros_like(canvas); over(base, flyer0, 0, -int(st["pitch"]))
                     syn = base * (1 - a_in) + syn * a_in
             if a_out > 0:
                 img, iy = shift_sub(floating, float_off)
