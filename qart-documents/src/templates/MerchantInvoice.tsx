@@ -42,6 +42,8 @@ export function MerchantInvoice({
   const tz = data.timeZone
   const m = data.merchant
   const overdueDays = status === 'overdue' ? Math.max(1, daysBetween(data.dueAt, asOf)) : 0
+  const pay = data.payment ?? {}
+  const hasPayInfo = !!(pay.methods?.length || pay.bankAccount || pay.link || pay.instructions)
   const paidPct = totals.total > 0 ? Math.min(100, Math.round((totals.paid / totals.total) * 100)) : 0
 
   const dueNote = {
@@ -95,10 +97,10 @@ export function MerchantInvoice({
               <dt>Due date</dt>
               <dd className={status === 'overdue' ? 'q-text-danger' : undefined}>{formatDate(data.dueAt, tz)}</dd>
             </div>
-            {data.payment.terms && (
+            {pay.terms && (
               <div>
                 <dt>Payment terms</dt>
-                <dd>{data.payment.terms}</dd>
+                <dd>{pay.terms}</dd>
               </div>
             )}
           </dl>
@@ -140,37 +142,37 @@ export function MerchantInvoice({
           />
         </div>
 
-        {status !== 'paid' && status !== 'draft' && (
+        {hasPayInfo && status !== 'paid' && status !== 'draft' && (
           <Section title="How to pay" className="q-pay">
             <div className="q-pay__grid">
               <div>
                 <DetailList
                   rows={[
-                    { label: 'Accepted', value: data.payment.methods.join(', ') },
-                    data.payment.bankAccount && { label: 'Bank', value: data.payment.bankAccount.bankName },
-                    data.payment.bankAccount && {
+                    !!pay.methods?.length && { label: 'Accepted', value: pay.methods.join(', ') },
+                    pay.bankAccount && { label: 'Bank', value: pay.bankAccount.bankName },
+                    pay.bankAccount && {
                       label: 'Account name',
-                      value: data.payment.bankAccount.accountName,
+                      value: pay.bankAccount.accountName,
                     },
-                    data.payment.bankAccount && {
+                    pay.bankAccount && {
                       label: 'Account number',
-                      value: data.payment.bankAccount.accountNumber,
+                      value: pay.bankAccount.accountNumber,
                       mono: true,
-                      copy: data.payment.bankAccount.accountNumber,
+                      copy: pay.bankAccount.accountNumber,
                     },
                     { label: 'Payment reference', value: data.invoiceNumber, mono: true },
                   ]}
                 />
-                {data.payment.instructions && <p className="q-pay__instructions">{data.payment.instructions}</p>}
+                {pay.instructions && <p className="q-pay__instructions">{pay.instructions}</p>}
               </div>
-              {data.payment.link && (
+              {pay.link && (
                 <div className="q-pay__link">
-                  <QrCode value={data.payment.link} size={96} label={`QR code to pay online at ${data.payment.link}`} />
+                  <QrCode value={pay.link} size={96} label={`QR code to pay online at ${pay.link}`} />
                   <div>
                     <p className="q-pay__link-title">Pay online</p>
                     <p className="q-pay__link-body">Scan to pay by card, transfer or USSD on a secure Qart page.</p>
-                    <a className="q-pay__url q-break" href={data.payment.link}>
-                      <CopyValue text={data.payment.link} label="Copy link" />
+                    <a className="q-pay__url q-break" href={pay.link}>
+                      <CopyValue text={pay.link} label="Copy link" />
                     </a>
                   </div>
                 </div>

@@ -101,99 +101,102 @@ export const salesReceipts: Sample<SalesReceiptData>[] = [
 
 /* ---------- Invoices ---------- */
 
-const invoiceItems: LineItem[] = [
-  {
-    description: 'Brand identity design',
-    detail: 'Logo, colour palette and typography',
-    quantity: 1,
-    unitPrice: naira(350000),
-    tax: naira(26250),
-    taxRate: 7.5,
-  },
-  {
-    description: 'Storefront setup on Qart',
-    detail: 'Catalogue of up to 50 products',
-    quantity: 1,
-    unitPrice: naira(120000),
-    discount: naira(20000),
-    tax: naira(7500),
-    taxRate: 7.5,
-  },
-  {
-    description: 'Product photography',
-    detail: 'Per product, white background',
-    quantity: 24,
-    unitPrice: naira(4500),
-    tax: naira(8100),
-    taxRate: 7.5,
-  },
-]
+/*
+ * Invoices use the data on the existing Qart receipt and nothing else: merchant Emmanuel, customer devEmma and
+ * email, one item "This is a sales receipt" at NGN 1,000.00, VAT NGN 0.00, total NGN 1,000.00, dated 2026-12-14.
+ * Fields the receipt does not have (merchant contacts, bank details, payment link, notes, terms) are left empty,
+ * and the template leaves their rows and sections out.
+ */
+const receiptItem: LineItem = { description: 'This is a sales receipt', quantity: 1, unitPrice: naira(1000) }
 
 function invoice(status: InvoiceStatus, paid: number, extra: Partial<InvoiceData> = {}): InvoiceData {
   return {
-    invoiceNumber: 'INV-2026-0042',
+    invoiceNumber: 'INV-2026-31E23F',
     currency: 'NGN',
-    issuedAt: '2026-12-01T09:00:00Z',
-    dueAt: '2026-12-15T09:00:00Z',
-    asOf: '2026-12-10T12:00:00Z',
+    issuedAt: '2026-12-14T09:00:00Z',
+    dueAt: '2026-12-14T09:00:00Z',
+    asOf: '2026-12-14T12:00:00Z',
     isDraft: status === 'draft',
-    merchant: { ...merchant, website: 'emmanuel.useqart.shop', taxId: 'TIN 23456789-0001' },
-    customer: {
-      name: 'Tolu Bakare',
-      company: 'Bakare Foods Ltd',
-      email: 'accounts@bakarefoods.example',
-      phone: '+234 809 111 2233',
-      address: { line1: '7 Aba Road', city: 'Port Harcourt', state: 'Rivers', country: 'Nigeria' },
-    },
-    items: invoiceItems,
+    merchant: { name: 'Emmanuel' },
+    customer: { name: 'devEmma', email: 'emmaochonogor715@gmail.com' },
+    items: [receiptItem],
     taxLabel: 'VAT',
-    charges: [{ label: 'Travel for photo shoot', amount: naira(15000) }],
-    payments: paid
-      ? [{ amount: naira(paid), method: 'bank_transfer', paidAt: '2026-12-05T11:00:00Z', reference: 'TRF-88213904' }]
-      : [],
-    payment: {
-      methods: ['Bank transfer', 'Card', 'USSD'],
-      bankAccount: { bankName: 'Providus Bank', accountName: 'Emmanuel / Qart', accountNumber: '9912 345 678' },
-      link: 'https://pay.useqart.shop/i/INV-2026-0042',
-      instructions: 'Use the invoice number as your transfer narration so the payment is matched automatically.',
-      terms: 'Net 14',
+    payments: paid ? [{ amount: naira(paid), paidAt: '2026-12-14T09:00:00Z' }] : [],
+    totals: {
+      subtotal: naira(1000),
+      tax: 0,
+      total: naira(1000),
+      paid: naira(paid),
+      outstanding: naira(1000 - paid),
     },
-    notes: 'Final files are delivered within 3 working days of full payment.',
-    termsAndConditions:
-      'Work beyond the agreed scope is billed separately. Payments are non-refundable once delivery has started. Late balances may attract a 2% monthly charge.',
     ...extra,
   }
 }
 
+const fromReceipt = [
+  'Merchant: Emmanuel',
+  'Customer: devEmma, emmaochonogor715@gmail.com',
+  'Date: 2026-12-14',
+  'Item: "This is a sales receipt", NGN 1,000.00',
+  'Subtotal NGN 1,000.00, VAT NGN 0.00, total NGN 1,000.00',
+]
+
 const longItems: LineItem[] = Array.from({ length: 34 }, (_, i) => ({
-  description: `${['Jollof rice tray', 'Fried plantain tray', 'Small chops pack', 'Chapman (litre)', 'Moi moi (wrap)', 'Peppered chicken'][i % 6]}`,
-  detail: `Event order line ${i + 1}`,
-  quantity: (i % 4) + 1,
-  unitPrice: naira(2500 + (i % 6) * 1500),
-  tax: Math.round(((i % 4) + 1) * naira(2500 + (i % 6) * 1500) * 0.075),
-  taxRate: 7.5,
+  description: 'This is a sales receipt',
+  detail: `Line ${i + 1}`,
+  quantity: 1,
+  unitPrice: naira(1000),
 }))
 
 export const invoices: Sample<InvoiceData>[] = [
-  { id: 'unpaid', label: 'Unpaid', data: invoice('unpaid', 0) },
-  { id: 'partially_paid', label: 'Partially paid', data: invoice('partially_paid', 300000) },
-  { id: 'paid', label: 'Paid', data: invoice('paid', 614850) },
+  {
+    id: 'paid',
+    label: 'Paid',
+    data: invoice('paid', 1000),
+    supplied: [...fromReceipt, 'Applied payments NGN 1,000.00, outstanding NGN 0.00'],
+    illustrative: ['Invoice number (INV-2026-31E23F)', 'Due date, set to the payment date'],
+  },
+  {
+    id: 'unpaid',
+    label: 'Unpaid',
+    data: invoice('unpaid', 0),
+    supplied: fromReceipt,
+    illustrative: ['Invoice number', 'Due date', 'No payment applied yet, to show the unpaid state'],
+  },
+  {
+    id: 'partially_paid',
+    label: 'Partially paid',
+    data: invoice('partially_paid', 400),
+    supplied: fromReceipt,
+    illustrative: ['Invoice number', 'Due date', 'Applied payment of NGN 400.00, to show the partial state'],
+  },
   {
     id: 'overdue',
     label: 'Overdue',
-    data: invoice('overdue', 200000, { asOf: '2026-12-16T12:00:00Z', dueAt: '2026-12-09T09:00:00Z' }),
+    data: invoice('overdue', 0, { asOf: '2026-12-16T12:00:00Z' }),
+    supplied: fromReceipt,
+    illustrative: ['Invoice number', 'Due date', 'Viewed on 16 December 2026, two days after it fell due'],
   },
-  { id: 'draft', label: 'Draft', data: invoice('draft', 0) },
+  {
+    id: 'draft',
+    label: 'Draft',
+    data: invoice('draft', 0),
+    supplied: fromReceipt,
+    illustrative: ['Invoice number', 'Due date'],
+  },
   {
     id: 'long',
-    label: 'Multi-page',
-    data: invoice('unpaid', 0, { invoiceNumber: 'INV-2026-0057', items: longItems, charges: [] }),
+    label: 'Multi-page (layout test)',
+    data: invoice('unpaid', 0, {
+      items: longItems,
+      totals: { subtotal: naira(34000), tax: 0, total: naira(34000), paid: 0, outstanding: naira(34000) },
+    }),
+    supplied: fromReceipt,
+    illustrative: [
+      'The receipt line repeated 34 times, only to show the table header repeating on each printed page',
+    ],
   },
-].map((s) => ({
-  ...s,
-  supplied: ['Field set from the brief'],
-  illustrative: ['Every value on this invoice: merchant contacts, customer, items, bank account, payment link, notes'],
-}))
+]
 
 /* ---------- Bill payments ---------- */
 

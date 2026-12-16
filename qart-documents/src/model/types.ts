@@ -134,8 +134,9 @@ export type InvoiceData = {
   charges?: Charge[]
   payments: Payment[]
   totals?: Partial<Totals>
-  payment: {
-    methods: string[]
+  /** How to pay. Every part is optional; the "How to pay" section only appears when the record has some of it. */
+  payment?: {
+    methods?: string[]
     bankAccount?: BankAccount
     /** Hosted Qart payment page for this invoice. */
     link?: string

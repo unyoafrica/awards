@@ -27,7 +27,7 @@ mkdirSync(out, { recursive: true })
 
 const jobs = {
   sales: ['paid', 'partial'],
-  invoice: ['unpaid', 'partially_paid', 'paid', 'overdue', 'draft', 'long'],
+  invoice: ['paid', 'unpaid', 'partially_paid', 'overdue', 'draft', 'long'],
   bill: ['electricity', 'airtime', 'data', 'cable', 'internet'],
 }
 
