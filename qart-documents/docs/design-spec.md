@@ -76,7 +76,7 @@ Widths: receipts are 600px wide; invoices are 794px wide (A4 at 96dpi); the ther
 | Component | Role |
 | --- | --- |
 | `DocumentShell` | Page, width, format (`standard` or `compact`), sample strip |
-| `ReceiptHeader` | Dark Green band: Qart logo, document type and number, Qart Basket |
+| `ReceiptHeader` | Dark Green band: Qart logo, document type and number, Qart Basket. Used by all three documents |
 | `Section` | Small-caps heading with a 1px ink rule |
 | `DetailList` | Label/value rows. Drops empty values, supports copy buttons and references |
 | `CopyValue` | Value with a copy button that shows on screen only |
@@ -100,8 +100,8 @@ Widths: receipts are 600px wide; invoices are 794px wide (A4 at 96dpi); the ther
 7. Footer (verification QR when enabled)
 
 **Merchant invoice**
-1. Qart strip
-2. Merchant identity with Invoice, number and status
+1. Header band, shared with the receipts: Qart wordmark, "Invoice" and the invoice number
+2. Merchant identity and status
 3. Dates and the amount-due panel ("NGN X paid of NGN Y invoice total", with a progress bar)
 4. Bill from / Bill to
 5. Items, with Discount and Tax columns

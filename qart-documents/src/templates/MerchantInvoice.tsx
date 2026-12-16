@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { QartLogo } from '../brand/QartLogo'
 import { CopyValue, DetailList, MerchantMark, PartyBlock } from '../components/details'
 import { DocFooter, QrCode } from '../components/footer'
 import { ItemsTable } from '../components/ItemsTable'
-import { DocumentShell, Section, type DocFormat } from '../components/layout'
+import { DocumentShell, ReceiptHeader, Section, type DocFormat } from '../components/layout'
 import { Money } from '../components/Money'
 import { StatusBadge, type Tone } from '../components/StatusBadge'
 import { Summary } from '../components/Summary'
@@ -21,7 +20,8 @@ const STATUS: Record<InvoiceStatus, { label: string; tone: Tone; icon: IconName 
 }
 
 /**
- * Merchant invoice, A4. The merchant is the issuer, so their identity leads; Qart signs the page and the footer.
+ * Merchant invoice, A4. It opens with the same Qart header band as the receipts (document type and number), then the
+ * merchant, who issued it, with the invoice status beside them.
  * The key-figure panel separates the two numbers people confuse: the invoice total and the amount still due.
  */
 export function MerchantInvoice({
@@ -61,10 +61,7 @@ export function MerchantInvoice({
           Draft
         </p>
       )}
-      <div className="q-inv-top">
-        <QartLogo height={14} className="q-inv-top__logo" title="Qart" />
-        <span>Invoice issued through Qart</span>
-      </div>
+      <ReceiptHeader title="Invoice" numberLabel="Invoice number" number={data.invoiceNumber} />
 
       <header className="q-inv-head">
         <div className="q-inv-head__merchant">
@@ -77,9 +74,7 @@ export function MerchantInvoice({
             {m.address && <p className="q-inv-head__line">{formatAddress(m.address)}</p>}
           </div>
         </div>
-        <div className="q-inv-head__id">
-          <h1 className="q-inv-head__title">Invoice</h1>
-          <p className="q-inv-head__number q-mono">{data.invoiceNumber}</p>
+        <div className="q-inv-head__status">
           <StatusBadge tone={s.tone} icon={s.icon}>
             {s.label}
           </StatusBadge>

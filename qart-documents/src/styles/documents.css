@@ -757,31 +757,17 @@
 
 /* ---------- Invoice ---------- */
 
-.q-inv-top {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-8);
-  background: var(--qart-green);
-  color: var(--qart-white);
-  font-size: var(--t-foot);
-  line-height: 16px;
-  font-weight: var(--w-medium);
-  letter-spacing: 0.02em;
-}
-.q-inv-top__logo {
-  color: var(--qart-white);
-}
+/* The invoice opens with the shared header band (.q-band), then the issuing merchant and the status. */
 .q-inv-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--s-6);
   padding: var(--s-8) var(--s-8) 0;
 }
 .q-inv-head__merchant {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--s-4);
   min-width: 0;
 }
@@ -810,23 +796,8 @@
   color: var(--ink-2);
   overflow-wrap: anywhere;
 }
-.q-inv-head__id {
-  display: grid;
-  justify-items: end;
-  gap: var(--s-1);
+.q-inv-head__status {
   flex: none;
-  text-align: right;
-}
-.q-inv-head__title {
-  font-size: var(--t-title);
-  line-height: 32px;
-  font-weight: var(--w-medium);
-  letter-spacing: -0.01em;
-}
-.q-inv-head__number {
-  margin-bottom: var(--s-2);
-  font-size: var(--t-body);
-  color: var(--ink-2);
 }
 
 .q-inv-key {
@@ -996,17 +967,11 @@
 }
 
 @container doc (max-width: 640px) {
-  .q-inv-top,
-  .q-inv-head {
-    padding-inline: var(--s-5);
-  }
   .q-inv-head {
     flex-direction: column;
-    padding-top: var(--s-6);
-  }
-  .q-inv-head__id {
-    justify-items: start;
-    text-align: left;
+    align-items: flex-start;
+    gap: var(--s-4);
+    padding: var(--s-6) var(--s-5) 0;
   }
   .q-inv-key,
   .q-pay__grid,
@@ -1157,8 +1122,11 @@
     gap: var(--s-5);
     padding: var(--s-5) var(--s-8);
   }
+  .q-doc--invoice .q-band__row {
+    padding-top: var(--s-4);
+  }
   .q-doc--invoice .q-inv-head {
-    padding-top: var(--s-6);
+    padding-top: var(--s-4);
   }
   .q-doc--invoice .q-foot {
     gap: var(--s-3);
