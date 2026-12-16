@@ -1,0 +1,69 @@
+/*
+ * Qart document tokens. Brand colours are the official values from the Qart Brand Guidelines (Oct 2026).
+ * Everything else is derived from them: neutrals are tinted toward Dark Green so grey text still feels Qart.
+ * Every text/background pair used in the documents meets WCAG AA (4.5:1) at its size.
+ */
+:root {
+  /* Brand: primary */
+  --qart-green: #0d7d59;
+  --qart-yellow: #fbd46b;
+  --qart-white: #fefbf6;
+  /* Brand: secondary */
+  --qart-dark-green: #031912;
+  --qart-brown: #2b1b00;
+  --qart-light-brown: #6c5427;
+
+  /* Neutrals (on Qart White: ink 17.7:1, ink-2 10.1:1, ink-3 6.1:1) */
+  --ink: var(--qart-dark-green);
+  --ink-2: #33433e;
+  --ink-3: #56635e;
+  --line: #e6e0d3;
+  --line-strong: #cfc7b6;
+  --paper: var(--qart-white);
+  --paper-sunk: #f5f0e6;
+
+  /* Meaning. Green is kept for success and the brand; yellow and light brown for money still owed. */
+  --success: #0a6a4b; /* Qart Green, one step deeper so small text passes AA (6.4:1) */
+  --success-tint: #e8f3ee;
+  --pending: var(--qart-light-brown);
+  --pending-tint: #fdf3d3;
+  --danger: #b42318; /* functional only: overdue and failed. Not a brand colour. */
+  --danger-tint: #fcebe9;
+  --neutral-tint: #ece8df;
+
+  /* Type: Nugros only. The system sans after it is a safety net for a missing file, never a choice. */
+  --font: 'Nugros', ui-sans-serif, system-ui, sans-serif;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-bold: 700;
+
+  /* Type scale (px, fixed: documents are printed artefacts, not fluid pages) */
+  --t-hero: 40px; /* amount received / amount paid */
+  --t-due: 30px; /* invoice amount due */
+  --t-title: 28px; /* "Invoice" */
+  --t-merchant: 18px; /* merchant name */
+  --t-total: 16px; /* summary total row */
+  --t-body: 14px; /* field values, table cells */
+  --t-label: 13px; /* field labels */
+  --t-eyebrow: 11px; /* section headings, table headings, document type */
+  --t-foot: 11px; /* footnotes, legal */
+
+  /* Space: 4px grid */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  --radius-doc: 16px;
+  --radius-panel: 12px;
+  --radius-chip: 999px;
+
+  /* Widths: receipts read like a phone screen or a slip; invoices are A4 (210mm at 96dpi). */
+  --w-receipt: 600px;
+  --w-invoice: 794px;
+}

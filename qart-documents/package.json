@@ -1,0 +1,25 @@
+{
+  "name": "qart-documents",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Qart transaction documents: sales receipt, merchant invoice and bill payment receipt, on one shared document system.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.4.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}

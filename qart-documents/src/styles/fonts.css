@@ -1,0 +1,44 @@
+/*
+ * Nugros is Qart's only typeface. The licensed font files are not in this repository and could not be
+ * recovered from the brand guidelines PDF (its text is flattened to Type 3 outlines), so they load from
+ * public/fonts/. Drop the licensed files there with these names and every document picks them up.
+ * Weights in use: 400 Regular, 500 Medium, 700 Bold (the three cuts the guidelines show).
+ * If the family is already installed on the machine (designers' laptops, a PDF render server) local() finds it first.
+ */
+@font-face {
+  font-family: 'Nugros';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    local('Nugros'),
+    local('Nugros Regular'),
+    local('Nugros-Regular'),
+    url('/fonts/Nugros-Regular.woff2') format('woff2'),
+    url('/fonts/Nugros-Regular.woff') format('woff'),
+    url('/fonts/Nugros-Regular.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Nugros';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    local('Nugros Medium'),
+    local('Nugros-Medium'),
+    url('/fonts/Nugros-Medium.woff2') format('woff2'),
+    url('/fonts/Nugros-Medium.woff') format('woff'),
+    url('/fonts/Nugros-Medium.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Nugros';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    local('Nugros Bold'),
+    local('Nugros-Bold'),
+    url('/fonts/Nugros-Bold.woff2') format('woff2'),
+    url('/fonts/Nugros-Bold.woff') format('woff'),
+    url('/fonts/Nugros-Bold.otf') format('opentype');
+}
