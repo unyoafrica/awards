@@ -39,5 +39,5 @@ The source of the current receipt was not available, so its field names are assu
 ## Before this goes live
 
 - **Nugros files.** Add the licensed Nugros files to `public/fonts/` (names are in the README there). Until then, the preview shows a notice and text falls back to the system sans-serif. The brand guidelines PDF contains no usable font files: its text is flattened outlines.
-- **Verification URL.** Replace the placeholder `verifyUrl` in `src/brand/qart.ts` with the real verification route.
+- **Verification QR.** Off for now, because there is no verification page yet. Set `verifyUrl` in `src/brand/qart.ts` to the real route and every document shows the QR block again.
 - **Sample data.** Everything in `src/samples/` is preview data. The preview lists which values came from the brief and which are placeholders.

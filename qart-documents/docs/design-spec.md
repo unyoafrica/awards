@@ -14,7 +14,7 @@ Direction: the information clarity of a banking receipt, the formality of a good
 | Items and totals not grouped | An itemised table, then a summary in three bands: how the total is built, the total, then settlement. |
 | Unstructured whitespace | Space on a 4px grid with fixed section gaps (32px desktop, 24px mobile). |
 | No Qart presence | The Qart wordmark in Qart Yellow on Dark Green, the Qart Basket along the header's foot, and a "Powered by Qart" signature. |
-| No footer or support | A thank-you line, merchant contacts, Qart support, a QR verification block and the Qart legal line. |
+| No footer or support | A thank-you line, merchant contacts, Qart support, the Qart legal line, and a QR verification block once Qart has a verification page (off until then). |
 
 All of the old fields are kept, including **Applied payments** and **Outstanding balance**.
 A settled balance shows in green with "✓ Settled". A balance still owed shows on a yellow tint with "Still to pay".
@@ -85,7 +85,7 @@ Widths: receipts are 600px wide; invoices are 794px wide (A4 at 96dpi); the ther
 | `Summary` | Build-up, total, settlement. `emphasis="due"` gives the invoice's amount-due bar |
 | `Money` | `NGN 1,000.00` inline, or `hero` / `due` display sizes |
 | `StatusBadge` | success / pending / danger / neutral, always with words |
-| `Verification`, `QrCode` | QR code plus a typed reference, drawn as one SVG path |
+| `Verification`, `QrCode` | QR code plus a typed reference, drawn as one SVG path. `Verification` renders nothing while `qart.verifyUrl` is unset |
 | `DocFooter` | Thank-you, merchant and Qart contacts, Powered by Qart |
 
 ## Document structures
@@ -97,7 +97,7 @@ Widths: receipts are 600px wide; invoices are 794px wide (A4 at 96dpi); the ther
 4. Items
 5. Summary
 6. Transaction details (receipt number, date, method, reference, ID, status)
-7. Footer with verification
+7. Footer (verification QR when enabled)
 
 **Merchant invoice**
 1. Qart strip

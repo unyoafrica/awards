@@ -9,7 +9,8 @@ export const qart = {
   address: 'No. 11 Olufeso Street, Obalateef Adam Estate, Iloro, Lagos, Nigeria',
   /**
    * Where a scanned QR code or typed reference lands to confirm a document is genuine.
-   * ILLUSTRATIVE: replace with the real verification route once it exists.
+   * Off (null) until Qart has a real verification page: documents then print no QR block.
+   * To turn it on: (reference) => `https://useqart.shop/verify/${encodeURIComponent(reference)}`
    */
-  verifyUrl: (reference: string) => `https://useqart.shop/verify/${encodeURIComponent(reference)}`,
-} as const
+  verifyUrl: null as ((reference: string) => string) | null,
+}

@@ -33,8 +33,12 @@ export function QrCode({ value, size = 88, label }: { value: string; size?: numb
   )
 }
 
-/** "Scan to verify": the QR and the reference it encodes, so the check also works by typing. */
+/**
+ * "Scan to verify": the QR and the reference it encodes, so the check also works by typing.
+ * Renders nothing while `qart.verifyUrl` is unset.
+ */
 export function Verification({ reference, compact }: { reference: string; compact?: boolean }) {
+  if (!qart.verifyUrl) return null
   const url = qart.verifyUrl(reference)
   return (
     <div className="q-verify">
