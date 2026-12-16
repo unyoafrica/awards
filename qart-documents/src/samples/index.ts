@@ -9,13 +9,6 @@ export type Sample<T> = { id: string; label: string; data: T; supplied: string[]
 
 const naira = (n: number) => Math.round(n * 100) // NGN to kobo
 
-const merchant = {
-  name: 'Emmanuel',
-  email: 'orders@emmanuel.example',
-  phone: '+234 801 234 5678',
-  address: { line1: '14 Adeola Odeku Street', city: 'Victoria Island', state: 'Lagos', country: 'Nigeria' },
-}
-
 /* ---------- Sales receipts ---------- */
 
 export const salesReceipts: Sample<SalesReceiptData>[] = [
@@ -26,78 +19,43 @@ export const salesReceipts: Sample<SalesReceiptData>[] = [
       'Merchant: Emmanuel',
       'Receipt number: SR-2026-31E23F',
       'Customer: devEmma, emmaochonogor715@gmail.com',
-      'Payment date: 14 December 2026',
+      'Paid: 2026-12-14',
       'Item: "This is a sales receipt", NGN 1,000.00',
       'Subtotal NGN 1,000.00, VAT NGN 0.00, total NGN 1,000.00',
       'Applied payments NGN 1,000.00, outstanding NGN 0.00',
     ],
-    illustrative: [
-      'Merchant email, phone and address',
-      'Time of payment (11:43 AM)',
-      'Payment method (card) and its detail',
-      'Transaction reference and transaction ID',
-    ],
-    data: {
-      receiptNumber: 'SR-2026-31E23F',
-      currency: 'NGN',
-      issuedAt: '2026-12-14T10:43:00Z',
-      merchant,
-      customer: { name: 'devEmma', email: 'emmaochonogor715@gmail.com' },
-      items: [{ description: 'This is a sales receipt', quantity: 1, unitPrice: naira(1000) }],
-      taxLabel: 'VAT',
-      payments: [
-        {
-          amount: naira(1000),
-          method: 'card',
-          methodDetail: 'Verve •••• 0418',
-          paidAt: '2026-12-14T10:43:00Z',
-          reference: 'QRT-PAY-7F3K2M9X1D',
-          transactionId: '0902672608091043346460',
-        },
-      ],
-      totals: {
-        subtotal: naira(1000),
-        tax: 0,
-        total: naira(1000),
-        paid: naira(1000),
-        outstanding: 0,
-      },
-    },
+    illustrative: ['None. Rows the receipt has no data for (payment method, references, contacts) are left out.'],
+    data: receipt(1000),
   },
   {
     id: 'partial',
     label: 'Partially paid',
-    supplied: ['Layout and field set of the existing receipt'],
-    illustrative: ['Every value on this receipt: items, prices, delivery fee, discount, payment and balance'],
-    data: {
-      receiptNumber: 'SR-2026-48B71C',
-      currency: 'NGN',
-      issuedAt: '2026-12-15T15:20:00Z',
-      merchant,
-      customer: { name: 'Adaeze Okafor', email: 'adaeze@example.com', phone: '+234 803 555 0192' },
-      items: [
-        { description: 'Ankara wrap dress', detail: 'Size 12 · Indigo', quantity: 2, unitPrice: naira(18500) },
-        { description: 'Beaded clutch', quantity: 1, unitPrice: naira(9500) },
-        { description: 'Gift wrapping', quantity: 1, unitPrice: naira(1500) },
-      ],
-      discount: naira(2000),
-      taxLabel: 'VAT',
-      taxRate: 7.5,
-      tax: naira(3450),
-      charges: [{ label: 'Delivery fee', amount: naira(2500) }],
-      payments: [
-        {
-          amount: naira(25000),
-          method: 'bank_transfer',
-          methodDetail: 'Zenith Bank',
-          paidAt: '2026-12-15T15:20:00Z',
-          reference: 'QRT-PAY-2B8N4Q6T0R',
-          transactionId: '0902672612151520118830',
-        },
-      ],
-    },
+    supplied: ['The same receipt: merchant, number, customer, date, item, subtotal, VAT and total'],
+    illustrative: ['Applied payment of NGN 400.00, so NGN 600.00 is outstanding, to show the partial state'],
+    data: receipt(400),
   },
 ]
+
+/** The existing Qart receipt, with the amount applied so far as the only variable. */
+function receipt(paid: number): SalesReceiptData {
+  return {
+    receiptNumber: 'SR-2026-31E23F',
+    currency: 'NGN',
+    issuedAt: '2026-12-14',
+    merchant: { name: 'Emmanuel' },
+    customer: { name: 'devEmma', email: 'emmaochonogor715@gmail.com' },
+    items: [{ description: 'This is a sales receipt', quantity: 1, unitPrice: naira(1000) }],
+    taxLabel: 'VAT',
+    payments: [{ amount: naira(paid), paidAt: '2026-12-14' }],
+    totals: {
+      subtotal: naira(1000),
+      tax: 0,
+      total: naira(1000),
+      paid: naira(paid),
+      outstanding: naira(1000 - paid),
+    },
+  }
+}
 
 /* ---------- Invoices ---------- */
 
@@ -113,15 +71,15 @@ function invoice(status: InvoiceStatus, paid: number, extra: Partial<InvoiceData
   return {
     invoiceNumber: 'INV-2026-31E23F',
     currency: 'NGN',
-    issuedAt: '2026-12-14T09:00:00Z',
-    dueAt: '2026-12-14T09:00:00Z',
+    issuedAt: '2026-12-14',
+    dueAt: '2026-12-14',
     asOf: '2026-12-14T12:00:00Z',
     isDraft: status === 'draft',
     merchant: { name: 'Emmanuel' },
     customer: { name: 'devEmma', email: 'emmaochonogor715@gmail.com' },
     items: [receiptItem],
     taxLabel: 'VAT',
-    payments: paid ? [{ amount: naira(paid), paidAt: '2026-12-14T09:00:00Z' }] : [],
+    payments: paid ? [{ amount: naira(paid), paidAt: '2026-12-14' }] : [],
     totals: {
       subtotal: naira(1000),
       tax: 0,

@@ -27,7 +27,11 @@ export function formatMoney(amount: Minor, currency: CurrencyCode) {
   return `${p.negative ? '−' : ''}${p.code} ${p.major}${p.minor ? `.${p.minor}` : ''}`
 }
 
+/** True for a calendar date with no time ("2026-12-14"), as some records store payment dates. */
+const isDateOnly = (iso: ISODate) => /^\d{4}-\d{2}-\d{2}$/.test(iso)
+
 export function formatDate(iso: ISODate, timeZone = DEFAULT_TZ) {
+  if (isDateOnly(iso)) timeZone = 'UTC' // a bare date is midnight UTC; read it in UTC so the day cannot shift
   return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric', timeZone }).format(
     new Date(iso),
   )
@@ -45,8 +49,9 @@ export function formatTime(iso: ISODate, timeZone = DEFAULT_TZ) {
     .toUpperCase()
 }
 
-/** "14 December 2026, 11:43 AM" */
+/** "14 December 2026, 11:43 AM", or just "14 December 2026" when the record has no time. */
 export function formatDateTime(iso: ISODate, timeZone = DEFAULT_TZ) {
+  if (isDateOnly(iso)) return formatDate(iso, timeZone)
   return `${formatDate(iso, timeZone)}, ${formatTime(iso, timeZone)}`
 }
 
